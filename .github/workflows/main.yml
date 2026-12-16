@@ -61,11 +61,11 @@ jobs:
       - name: Set Custom App Icon
         run: |
           ICON_FILE=""
-          for f in icon.png icon.jpg icon.jpeg icon.webp logo.png logo.jpg logo.jpeg; do
+          for f in icon/icon.png icon/icon.jpg icon/icon.jpeg icon/icon.webp icon.png icon.jpg icon.jpeg icon.webp logo.png logo.jpg logo.jpeg; do
             if [ -f "$f" ]; then ICON_FILE="$f"; break; fi
           done
           if [ -z "$ICON_FILE" ]; then
-            ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | head -n 1)
+            ICON_FILE=$(find . -path ./android -prune -o -path ./node_modules -prune -o -path ./.git -prune -o -path ./.github -prune -o -path ./www -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) -print | head -n 1)
           fi
           if [ -n "$ICON_FILE" ]; then
             echo "Using custom icon: $ICON_FILE"
