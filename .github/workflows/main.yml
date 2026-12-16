@@ -58,6 +58,77 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Custom App Icon
+        run: |
+          ICON_FILE=""
+          for f in icon.png icon.jpg icon.jpeg icon.webp logo.png logo.jpg logo.jpeg; do
+            if [ -f "$f" ]; then ICON_FILE="$f"; break; fi
+          done
+          if [ -z "$ICON_FILE" ]; then
+            ICON_FILE=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | head -n 1)
+          fi
+          if [ -n "$ICON_FILE" ]; then
+            echo "Using custom icon: $ICON_FILE"
+            python3 -m venv .icon_venv
+            .icon_venv/bin/pip install --quiet pillow
+            .icon_venv/bin/python - "$ICON_FILE" << 'PYEOF'
+          import os, sys
+          from PIL import Image, ImageDraw
+
+          RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
+          img = Image.open(sys.argv[1]).convert("RGBA")
+          w, h = img.size
+          s = min(w, h)
+          img = img.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+
+          bg_rgb = (0, 0, 0)
+          for pt in [(2, 2), (s - 3, 2), (2, s - 3), (s - 3, s - 3), (s // 2, 2), (s // 2, s // 10)]:
+              px = img.getpixel(pt)
+              if px[3] > 200:
+                  bg_rgb = px[:3]
+                  break
+          bg_hex = "#%02X%02X%02X" % bg_rgb
+
+          res_dir = "android/app/src/main/res"
+          densities = [("mdpi", 48, 108), ("hdpi", 72, 162), ("xhdpi", 96, 216), ("xxhdpi", 144, 324), ("xxxhdpi", 192, 432)]
+
+          for d, icon_sz, fg_sz in densities:
+              out_dir = os.path.join(res_dir, f"mipmap-{d}")
+              os.makedirs(out_dir, exist_ok=True)
+
+              sq = img.resize((icon_sz, icon_sz), RESAMPLE)
+              sq.save(os.path.join(out_dir, "ic_launcher.png"))
+
+              mask = Image.new("L", (icon_sz, icon_sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, icon_sz, icon_sz), fill=255)
+              rnd = Image.new("RGBA", (icon_sz, icon_sz), (0, 0, 0, 0))
+              rnd.paste(sq, (0, 0), mask)
+              rnd.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+              fg = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+              inner = int(fg_sz * 0.72)
+              logo = img.resize((inner, inner), RESAMPLE)
+              off = (fg_sz - inner) // 2
+              fg.paste(logo, (off, off), logo)
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          drw_dir = os.path.join(res_dir, "drawable")
+          os.makedirs(drw_dir, exist_ok=True)
+          with open(os.path.join(drw_dir, "custom_ic_bg.xml"), "w") as f:
+              f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android">\n    <solid android:color="{bg_hex}"/>\n</shape>\n')
+
+          any_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          os.makedirs(any_dir, exist_ok=True)
+          adaptive_xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/custom_ic_bg"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(any_dir, name), "w") as f:
+                  f.write(adaptive_xml)
+          PYEOF
+            rm -rf .icon_venv
+          else
+            echo "No custom icon found, using default Capacitor icon."
+          fi
+
       - name: Accept Android SDK licenses
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
