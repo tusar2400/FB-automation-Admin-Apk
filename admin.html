@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FB Admin</title>
+<style>
+:root{--bg:#eef4f8;--card:#fff;--text:#102b3a;--muted:#607887;--line:#dce8ef;--accent:#3F789E;--on-accent:#fff;--chip:#eaf2f7;
+--ok:#168254;--ok-bg:#e4f5ed;--warn:#a76500;--warn-bg:#fff3dc;--bad:#bf3f42;--bad-bg:#ffeded;--info-bg:#e6f1f7;--shadow:0 2px 5px rgba(18,49,66,.04),0 12px 32px rgba(18,49,66,.07);
+--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.7,.25,1)}
+:root[data-theme=dark]{--bg:#0c151c;--card:#14232d;--text:#eaf3f8;--muted:#91a8b5;--line:#263b48;--accent:#72a9c7;--on-accent:#08151d;--chip:#1c303c;
+--ok:#50d19a;--ok-bg:#123426;--warn:#f0bd65;--warn-bg:#3b2c12;--bad:#f17c80;--bad-bg:#3b1d20;--info-bg:#1b3442;--shadow:0 12px 32px rgba(0,0,0,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-top:env(safe-area-inset-top)}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:780px;margin:0 auto;padding:18px 16px 110px}
+header.top{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;padding:22px 22px 20px;border-radius:22px;background:linear-gradient(130deg,#315f7a 0%,#3f789e 45%,#5894b4 75%,#3f789e 100%);background-size:240% 240%;animation:hdr-flow 14s ease-in-out infinite;color:#fff;box-shadow:0 12px 28px rgba(49,95,122,.22)}
+header.top h1{font-size:23px;letter-spacing:-.03em;margin:0}
+header.top small{display:block;color:rgba(255,255,255,.78);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:16px;letter-spacing:-.01em;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:17px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s var(--spring)}
+.stat.wide{grid-column:1/-1}
+.stat:active{transform:scale(.97)}
+.stat:after{content:"";position:absolute;width:56px;height:56px;border-radius:50%;right:-19px;top:-20px;background:var(--chip);transition:transform .5s var(--ease)}
+.stat:active:after{transform:scale(3.2)}
+.stat .n{font-size:34px;font-weight:750;line-height:1.1;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:13px;margin-top:6px}
+.stat.ok .n{color:var(--ok)}.stat.warn .n{color:var(--warn)}.stat.bad .n{color:var(--bad)}
+label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(63,120,158,.18);transform:translateY(-1px)}
+input.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+input.keyin,textarea.keyin{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+textarea.keyin{min-height:92px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:13px 16px;font-weight:700;cursor:pointer;background:var(--chip);color:var(--text);transition:transform .2s var(--spring),filter .15s,box-shadow .2s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,#3f789e,#326987);color:#fff;box-shadow:0 6px 14px rgba(63,120,158,.2)}
+.btn.danger{background:var(--bad-bg);color:var(--bad)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.loading svg{animation:spin .8s linear infinite}
+.btn.done{animation:btn-done .5s var(--spring)}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s var(--spring)}
+.chip:active{transform:scale(.92)}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);animation:chip-pop .3s var(--spring)}
+.item{display:flex;flex-direction:column;gap:9px;padding:15px;border:1px solid var(--line);border-radius:16px;margin-top:10px;background:var(--card)}
+.item.enter{animation:item-in .45s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+.item .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:750;letter-spacing:.04em}
+.item .meta{color:var(--muted);font-size:13px;word-break:break-word}
+.item .actions{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:750;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.b-active{background:var(--ok-bg);color:var(--ok);display:inline-flex;align-items:center;gap:6px}
+.b-active:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.8s ease-out infinite}
+.b-expired{background:var(--warn-bg);color:var(--warn)}
+.b-rejected{background:var(--bad-bg);color:var(--bad)}.b-pending{background:var(--info-bg);color:var(--accent)}
+.b-off{background:var(--chip);color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:10}
+nav.bottom .inner{display:flex;width:100%;max-width:780px;position:relative}
+nav.bottom .pill{position:absolute;top:0;bottom:0;left:0;width:20%;background:var(--chip);border-radius:12px;transition:transform .45s var(--spring);z-index:0}
+nav.bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;color:var(--muted);font-size:11.5px;cursor:pointer;position:relative;z-index:1;transition:color .25s}
+nav.bottom button.on{color:var(--accent);font-weight:750}
+nav.bottom button.on svg{animation:icon-bounce .5s var(--spring)}
+nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;background:var(--chip);border-radius:13px;padding:4px}
+.seg.mb{margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;font-weight:650;color:var(--muted);transition:background .25s,color .25s,box-shadow .25s}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#d9eaf4 0%,var(--bg) 62%)}
+:root[data-theme=dark] #login{background:radial-gradient(ellipse at top,#183442 0%,var(--bg) 62%)}
+#login .card{width:100%;max-width:390px;padding:26px;animation:pop-in .55s var(--spring) both}
+#login h1{margin:0 0 4px;font-size:24px;letter-spacing:-.03em}
+#login .card.shake{animation:shake .4s}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px) scale(.9);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .45s var(--spring);z-index:50;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#toast.err{background:var(--bad);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(5,17,24,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;animation:fade-in .2s ease-out both}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:360px;width:100%;box-shadow:var(--shadow);animation:pop-in .4s var(--spring) both}
+.modal.out{animation:fade-out .18s ease-in both}.modal.out .box{animation:pop-out .18s ease-in both}
+.modal p{margin:0 0 16px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+@media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.card{padding:15px}.stat{padding:14px}.stat .n{font-size:30px}.row{gap:8px}.btn{padding:12px}.item .id{font-size:13px}nav.bottom button{font-size:10.5px}}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);animation:float 4s ease-in-out infinite}
+.brand-mark svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.secure-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:700;color:#fff}
+.secure-pill svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.stat-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--chip);color:var(--accent);position:relative;z-index:1}
+.stat-icon svg,.section-icon svg,.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stat.ok .stat-icon{color:var(--ok);background:var(--ok-bg)}.stat.warn .stat-icon{color:var(--warn);background:var(--warn-bg)}.stat.bad .stat-icon{color:var(--bad);background:var(--bad-bg)}
+.section-title{display:flex;align-items:center;gap:9px}.section-title h2{margin:0}.section-icon{width:32px;height:32px;border-radius:10px;background:var(--chip);color:var(--accent);display:grid;place-items:center;flex:none}
+.lamix-status{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:14px}
+.lamix-total{font-size:13px;color:var(--muted)}.lamix-total b{color:var(--text);font-variant-numeric:tabular-nums}
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:5px;margin:6px 0 0;padding:18px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--bg);color:var(--text);font-weight:400;text-align:center;cursor:pointer;transition:border-color .2s,transform .2s var(--spring),background .2s}
+.dropzone:active{transform:scale(.98);border-color:var(--accent)}
+.dropzone svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dropzone b{font-size:14px}
+.lamix-files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
+.lamix-files-head b{font-size:14px}
+.lamix-file .name{font-weight:700;word-break:break-word}
+.pill-num{font-size:12px;font-weight:700;color:var(--accent);background:var(--info-bg);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* ---- uniform buttons: every button has the same height, shape and text size ---- */
+.btn{min-height:48px;line-height:1.1;white-space:nowrap;font-size:14.5px;box-sizing:border-box}
+.btn.sm{min-height:40px;font-size:13px}
+.row>.btn,.btn-grid>.btn{flex:1 1 0;min-width:0;width:100%}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn-grid.first{margin-top:16px}
+.btn-grid .btn{padding:0 12px}
+.btn.block{width:100%}
+.item .actions .btn{flex:1 1 0;min-width:0}
+.toolbar .btn{flex:0 0 auto}
+.cc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
+.cc-head b{font-size:14px}
+.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cc-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:60px;animation:item-in .4s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+.cc-flag{width:38px;height:38px;border-radius:11px;background:var(--chip);display:grid;place-items:center;font-size:22px;flex:none}
+.cc-info{min-width:0;flex:1}
+.cc-name{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--muted)}
+.cc-iso{font-weight:800;color:var(--accent);background:var(--info-bg);border-radius:6px;padding:1px 6px;font-size:11px}
+.cc-count{font-weight:800;font-size:13px;color:var(--accent);flex:none}
+@media(max-width:340px){.cc-grid{grid-template-columns:1fr}}
+
+@keyframes hdr-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stat-in{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes item-in{from{opacity:0;transform:translateX(-14px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes pop-in{from{opacity:0;transform:scale(.88) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pop-out{to{opacity:0;transform:scale(.92)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes fade-out{to{opacity:0}}
+@keyframes chip-pop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes icon-bounce{0%{transform:translateY(4px) scale(.85)}60%{transform:translateY(-3px) scale(1.12)}100%{transform:none}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,130,84,.5)}80%,100%{box-shadow:0 0 0 7px rgba(22,130,84,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes btn-done{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(320%) skewX(-18deg)}}
+#app .wrap>section:not(.hidden){animation:rise-in .35s var(--ease) both}
+#app .wrap>section:not(.hidden) .card{animation:rise-in .45s var(--ease) both}
+#app .wrap>section:not(.hidden) .card:nth-of-type(2){animation-delay:.07s}
+#app .wrap>section:not(.hidden) .card:nth-of-type(3){animation-delay:.14s}
+#app .wrap>section:not(.hidden) .grid .stat{animation:stat-in .5s var(--spring) both}
+#app .wrap>section:not(.hidden) .grid .stat:nth-child(2){animation-delay:.06s}
+#app .wrap>section:not(.hidden) .grid .stat:nth-child(3){animation-delay:.12s}
+#app .wrap>section:not(.hidden) .grid .stat:nth-child(4){animation-delay:.18s}
+#app .wrap>section:not(.hidden) .grid .stat:nth-child(5){animation-delay:.24s}
+.stat:before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none;z-index:2}
+#app .wrap>section:not(.hidden) .grid .stat:before{animation:sheen .9s ease-out .5s both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="hidden">
+  <div class="card">
+    <h1>FB Admin</h1>
+    <div class="hint" style="margin:0 0 10px">Sign in to manage device keys</div>
+    <label for="lemail">Email</label>
+    <input id="lemail" type="email" autocomplete="username" placeholder="admin@example.com">
+    <label for="lpass">Password</label>
+    <input id="lpass" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="err" id="lerr"></div>
+    <button class="btn primary" style="width:100%;margin-top:6px" id="lbtn"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>Sign in</button>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="m15.5 15.5 1.5 1.5 3-3"/></svg></div>
+      <div><h1 id="ptitle">Dashboard</h1><small id="psub">FB • Device access control</small></div>
+    </div>
+    <span class="secure-pill"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Admin</span>
+  </header>
+
+  <!-- Dashboard -->
+  <section id="p-dash">
+    <div class="grid">
+      <div class="stat"><div class="stat-head"><div class="n" id="s-total">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.3A4.7 4.7 0 0 1 8.2 13h1.6a4.7 4.7 0 0 1 4.7 4.7V19M16 5.5a3 3 0 0 1 0 5.8M17 14h.5a3.5 3.5 0 0 1 3.5 3.5V19"/></svg></span></div><div class="l">Total Users</div></div>
+      <div class="stat ok"><div class="stat-head"><div class="n" id="s-active">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg></span></div><div class="l">Active</div></div>
+      <div class="stat warn"><div class="stat-head"><div class="n" id="s-expired">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span></div><div class="l">Expired</div></div>
+      <div class="stat bad"><div class="stat-head"><div class="n" id="s-rejected">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div><div class="l">Rejected</div></div>
+    </div>
+  </section>
+
+  <!-- Key -->
+  <section id="p-key" class="hidden">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:12px"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M16 7l3 3M14 9l2 2"/></svg></span><h2 id="key-title">Activate device</h2></div>
+      <label for="kid" id="klabel">Device ID</label>
+      <input id="kid" class="mono" placeholder="A7F3-92KD-48QX-71ZM" maxlength="19" autocomplete="off" autocapitalize="characters">
+      <div id="dur-fields">
+        <label for="kdur">Access duration</label>
+        <div class="row">
+          <input id="kdur" type="number" min="1" step="any" value="1" inputmode="decimal">
+          <select id="kunit"><option value="60000">Minutes</option><option value="3600000">Hours</option><option value="86400000" selected>Days</option><option value="inf">Unlimited (never expires)</option></select>
+        </div>
+        <div class="chips" id="qchips">
+          <span class="chip" data-n="1" data-u="60000">1 min</span>
+          <span class="chip" data-n="2" data-u="60000">2 min</span>
+          <span class="chip" data-n="10" data-u="60000">10 min</span>
+          <span class="chip" data-n="1" data-u="3600000">1 hour</span>
+          <span class="chip" data-n="1" data-u="86400000">1 day</span>
+          <span class="chip" data-n="7" data-u="86400000">7 days</span>
+          <span class="chip" data-n="30" data-u="86400000">30 days</span>
+          <span class="chip" data-n="1" data-u="inf">Unlimited</span>
+        </div>
+      </div>
+      <div class="hint" id="khint"></div>
+      <button class="btn primary" style="width:100%;margin-top:16px" id="ksave"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg>Activate now</button>
+    </div>
+  </section>
+
+  <!-- Active -->
+  <section id="p-list" class="hidden">
+    <div class="card">
+      <div class="toolbar" id="login-tools">
+        <div class="chips" id="fchips" style="margin:0">
+          <span class="chip on" data-f="active">Active</span>
+          <span class="chip" data-f="expired">Expired</span>
+          <span class="chip" data-f="rejected">Rejected</span>
+          <span class="chip" data-f="all">All keys</span>
+        </div>
+        <button class="btn danger sm" id="killall"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5m4-5v5"/></svg>Kill All</button>
+      </div>
+      <div id="key-list"></div>
+    </div>
+  </section>
+
+  <!-- Panels -->
+  <section id="p-panel" class="hidden">
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h2>Lamix panel</h2></div>
+      <div class="hint">Lamix has no “get number” endpoint. Upload one or more number files; the app groups the numbers by country (detected from each number's calling code) and hands them out one by one. A number is never handed out twice. OTPs are read with the REST token and auto-copied with a notification.</div>
+      <div class="lamix-status">
+        <span class="badge b-off" id="lamix-badge">Inactive</span>
+        <span class="lamix-total"><b id="lamix-total">0</b> total numbers · <b id="lamix-left">0</b> remaining · <b id="lamix-given">0</b> given out</span>
+      </div>
+      <div class="hint" id="lamix-numbers-info" style="margin-top:6px">No number file uploaded</div>
+
+      <label for="lamix-token">REST API token</label>
+      <input id="lamix-token" class="keyin" placeholder="Paste the token from Lamix → REST API" autocomplete="off" autocapitalize="none" spellcheck="false">
+
+      <label>Number files (.txt / .csv — select one or many)</label>
+      <label class="dropzone">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+        <b>Choose files</b>
+        <span class="hint" style="margin:0">Tap to select one or more number files</span>
+        <input id="lamix-file" type="file" accept=".txt,.csv,text/plain,text/csv" multiple hidden>
+      </label>
+      <div class="hint" id="lamix-file-info">Duplicates (even in different formats) and invalid lines are removed automatically.</div>
+
+      <label for="lamix-paste">Or paste numbers directly (one per line, comma / space also works)</label>
+      <textarea id="lamix-paste" class="keyin" placeholder="01712345678&#10;01812345678" spellcheck="false"></textarea>
+      <div class="btn-grid first">
+        <button class="btn" id="lamix-paste-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add pasted numbers</button>
+      </div>
+
+      <div class="btn-grid first">
+        <button class="btn primary" id="lamix-activate"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg>Save &amp; activate</button>
+        <button class="btn" id="lamix-upload"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span id="lamix-upload-label">Upload files</span></button>
+      </div>
+      <div class="btn-grid">
+        <button class="btn danger" id="lamix-off"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>Deactivate</button>
+        <button class="btn danger" id="lamix-clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5m4-5v5"/></svg>Delete all</button>
+      </div>
+
+      <div class="cc-head"><b>Countries in the files</b><span class="hint" id="lamix-cc-count" style="margin:0"></span></div>
+      <div class="cc-grid" id="lamix-cc-grid"></div>
+
+      <div class="lamix-files-head"><b>Uploaded files</b><span class="hint" id="lamix-files-count" style="margin:0"></span></div>
+      <div id="lamix-file-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg></span><h2>MBC Sms panel</h2></div>
+      <div class="hint">MBC Sms uses uploaded number files. Upload one or more number files; the app groups the numbers by country (detected from each number's calling code) and hands them out one by one. A number is never handed out twice. OTPs are read from MBC viewstats with the token and auto-copied with a notification.</div>
+      <div class="lamix-status">
+        <span class="badge b-off" id="mbc-badge">Inactive</span>
+        <span class="lamix-total"><b id="mbc-total">0</b> total numbers · <b id="mbc-left">0</b> remaining · <b id="mbc-given">0</b> given out</span>
+      </div>
+      <div class="hint" id="mbc-numbers-info" style="margin-top:6px">No number file uploaded</div>
+
+      <label for="mbc-token">MBC API token</label>
+      <input id="mbc-token" class="keyin" placeholder="Paste the token from MBC Sms" autocomplete="off" autocapitalize="none" spellcheck="false">
+
+      <label>Number files (.txt / .csv — select one or many)</label>
+      <label class="dropzone">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+        <b>Choose files</b>
+        <span class="hint" style="margin:0">Tap to select one or more number files</span>
+        <input id="mbc-file" type="file" accept=".txt,.csv,text/plain,text/csv" multiple hidden>
+      </label>
+      <div class="hint" id="mbc-file-info">Duplicates (even in different formats) and invalid lines are removed automatically.</div>
+
+      <label for="mbc-paste">Or paste numbers directly (one per line, comma / space also works)</label>
+      <textarea id="mbc-paste" class="keyin" placeholder="01712345678&#10;01812345678" spellcheck="false"></textarea>
+      <div class="btn-grid first">
+        <button class="btn" id="mbc-paste-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add pasted numbers</button>
+      </div>
+
+      <div class="btn-grid first">
+        <button class="btn primary" id="mbc-activate"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg>Save &amp; activate</button>
+        <button class="btn" id="mbc-upload"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span id="mbc-upload-label">Upload files</span></button>
+      </div>
+      <div class="btn-grid">
+        <button class="btn danger" id="mbc-off"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>Deactivate</button>
+        <button class="btn danger" id="mbc-clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5m4-5v5"/></svg>Delete all</button>
+      </div>
+
+      <div class="cc-head"><b>Countries in the files</b><span class="hint" id="mbc-cc-count" style="margin:0"></span></div>
+      <div class="cc-grid" id="mbc-cc-grid"></div>
+
+      <div class="lamix-files-head"><b>Uploaded files</b><span class="hint" id="mbc-files-count" style="margin:0"></span></div>
+      <div id="mbc-file-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><h2>Other panel</h2></div>
+      <div class="hint">Only one panel can be active at a time. Activating a panel here turns Lamix &amp; MBC Sms off, and activating Lamix or MBC Sms turns this one off. Only the active key is published to the app.</div>
+      <div class="toolbar" style="margin-top:14px">
+        <span class="hint" style="margin:0" id="panel-now">No panel active</span>
+        <button class="btn danger sm hidden" id="panel-off">Deactivate</button>
+      </div>
+      <div id="panel-list"></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="p-set" class="hidden">
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><h2>Device activation system</h2></div>
+      <div class="hint">Turn this off to let all devices use the app without device-key approval. Turn it back on to restore normal per-device activation checks. Open apps may take up to about 30 seconds to refresh this setting.</div>
+      <div class="toolbar" style="margin-top:14px">
+        <span class="badge b-active" id="activation-state">ON</span>
+        <button class="btn danger" id="activation-toggle">Turn off</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.2-2.2a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.2 2.2a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg></span><h2>App links</h2></div>
+      <label for="c-join">Join Channel link</label>
+      <input id="c-join" placeholder="https://t.me/your_channel" autocapitalize="none">
+      <label for="c-admin">Activation popup “Admin” button link</label>
+      <input id="c-admin" placeholder="https://t.me/your_admin" autocapitalize="none">
+      <div class="hint">Join Channel and Admin button links can be changed here. The Admin button on the activation screen uses the same link.</div>
+      <button class="btn primary" style="width:100%;margin-top:14px" id="csave"><svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></svg>Save links</button>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><h2>Owner &amp; Developer (main screen)</h2></div>
+      <label for="c-devtext">Text shown in the app</label>
+      <input id="c-devtext" placeholder="Owner &amp; Developer @tmtusar568" autocapitalize="none" autocomplete="off">
+      <label for="c-dev">Link opened when tapped</label>
+      <input id="c-dev" placeholder="https://t.me/tmtusar568" autocapitalize="none" autocomplete="off">
+      <div class="hint">This is the line at the bottom of the app's top card. Leave a field empty to use the app's built-in default text / link. Open apps pick up changes within about 5-30 seconds.</div>
+      <button class="btn primary" style="width:100%;margin-top:14px" id="dsave"><svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></svg>Save Owner &amp; Developer</button>
+      <button class="btn" style="width:100%;margin-top:10px" id="dreset">Reset to app default</button>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></span><h2>Appearance (admin panel only)</h2></div>
+      <div class="seg" id="themeseg"><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><h2>Account</h2></div>
+      <div class="hint" style="margin:0 0 12px" id="who"></div>
+      <button class="btn danger" style="width:100%" id="logout"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>Log out</button>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom"><div class="inner">
+  <span class="pill" id="navpill"></span>
+  <button data-p="dash" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+  <button data-p="key"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Key</button>
+  <button data-p="list"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Active</button>
+  <button data-p="panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg>Panel</button>
+  <button data-p="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div></nav>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyDmYFpbL4VagE9qMJR-LwICZYl1tNst0-Q",
+  authDomain: "bd-touch-zo.firebaseapp.com",
+  databaseURL: "https://bd-touch-zo-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "bd-touch-zo",
+  storageBucket: "bd-touch-zo.firebasestorage.app",
+  messagingSenderId: "175229542509",
+  appId: "1:175229542509:web:82c85f033712b270d15f64",
+  measurementId:"G-GW6YQ0K9F4"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const icons = {
+  check:'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg>',
+  key:'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M16 7l3 3M14 9l2 2"/></svg>',
+  edit:'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg>',
+  remove:'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>'
+};
+const activateLabel = `${icons.check}Activate now`;
+const editLabel = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg>Save changes';
+
+const PANELS = [
+  { id:"yesms", name:"Yesms" },
+  { id:"voltx", name:"Voltx SMS" },
+  { id:"stex",  name:"Stex SMS" },
+  { id:"mk",    name:"MK" }
+];
+
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $$("#themeseg button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+applyTheme(localStorage.getItem("FB_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeseg").onclick = e => { const t = e.target.dataset?.t; if(!t) return; localStorage.setItem("FB_theme", t); applyTheme(t); };
+
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest(".btn"); if(!b || b.disabled || reduced) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+  const s = document.createElement("span"); s.className = "ripple";
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 600);
+});
+function setNum(el, v){
+  const from = +(el.dataset.v ?? 0);
+  el.dataset.v = v;
+  if(reduced || from === v){ el.textContent = v; return; }
+  cancelAnimationFrame(el._raf);
+  const t0 = performance.now(), dur = 650;
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (v - from) * e);
+    if(p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function replayCounts(){
+  ["#s-total","#s-active","#s-expired","#s-rejected"].forEach(s => { const el = $(s), v = +(el.dataset.v ?? 0); el.dataset.v = 0; setNum(el, v); });
+}
+const navKeys = ["dash","key","list","panel","set"];
+function movePill(p){ $("#navpill").style.transform = `translateX(${navKeys.indexOf(p) * 100}%)`; }
+
+function toast(msg, isErr){
+  const t = $("#toast"); t.textContent = msg; t.className = "";
+  void t.offsetWidth; t.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.className = "", 2600);
+}
+function confirmBox(text, okLabel = "Confirm"){
+  return new Promise(res => {
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = `<div class="box"><p>${esc(text)}</p><div class="row"><button class="btn danger" id="m-ok">${esc(okLabel)}</button><button class="btn" id="m-no">Cancel</button></div></div>`;
+    document.body.appendChild(m);
+    const done = v => { m.classList.add("out"); setTimeout(() => m.remove(), reduced ? 0 : 180); res(v); };
+    m.querySelector("#m-ok").onclick = () => done(true);
+    m.querySelector("#m-no").onclick = () => done(false);
+    m.onclick = e => { if(e.target === m) done(false); };
+  });
+}
+function remainText(exp, n){
+  let s = Math.max(0, Math.floor((exp - n) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+  return (d ? d + "d " : "") + (d || h ? h + "h " : "") + (d || h || m ? m + "m " : "") + s + "s";
+}
+function ago(ts, n){
+  if(!ts) return "—";
+  const s = Math.max(0, Math.floor((n - ts) / 1000));
+  if(s < 60) return "just now";
+  if(s < 3600) return Math.floor(s / 60) + " min ago";
+  if(s < 86400) return Math.floor(s / 3600) + " h ago";
+  return Math.floor(s / 86400) + " d ago";
+}
+function normId(v){
+  const c = String(v).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return c.length === 16 ? c.match(/.{4}/g).join("-") : null;
+}
+const FOREVER = 4102444800000;
+function durLabel(ms){
+  if(ms === -1) return "Unlimited";
+  if(!ms) return "";
+  if(ms % 86400000 === 0) return ms / 86400000 + " day(s)";
+  if(ms % 3600000 === 0) return ms / 3600000 + " hour(s)";
+  return Math.round(ms / 60000 * 100) / 100 + " min";
+}
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getDatabase(fbApp);
+let devices = {}, panelKeys = {}, sharedPanel = null, sharedPanels = {}, lamixNumbers = null;
+let lamixFiles = {}, lamixClaims = {}, lamixPending = [], claimsReady = false;
+let mbcNumbers = null, mbcFiles = {}, mbcClaims = {}, mbcPending = [], mbcClaimsReady = false;
+let offset = 0, filter = "active", editId = null, unsubs = [], page = "dash", lastSig = "", lastListKey = null;
+let activationEnabled = true;
+
+function renderActivationControl(enabled){
+  activationEnabled = enabled !== false;
+  const state = $("#activation-state"), button = $("#activation-toggle");
+  state.textContent = activationEnabled ? "ON" : "OFF";
+  state.className = "badge " + (activationEnabled ? "b-active" : "b-rejected");
+  button.textContent = activationEnabled ? "Turn off" : "Turn on";
+  button.className = "btn " + (activationEnabled ? "danger" : "primary");
+}
+const now = () => Date.now() + offset;
+const statusOf = d => d.status === "active" ? ((d.expiresAt || 0) > now() ? "active" : "expired") : d.status === "rejected" ? "rejected" : "pending";
+
+await setPersistence(auth, browserLocalPersistence).catch(() => {});
+onAuthStateChanged(auth, user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  if(!user){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); return; }
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  movePill(page);
+  $("#who").textContent = "Signed in as " + user.email;
+  const fail = e => toast("Database: " + (e.message || e), true);
+  unsubs.push(onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; }));
+  unsubs.push(onValue(ref(db, "devices"), s => { devices = s.val() || {}; renderAll(); }, fail));
+  unsubs.push(onValue(ref(db, "panelKeys"), s => { panelKeys = s.val() || {}; renderPanels(); }, fail));
+  unsubs.push(onValue(ref(db, "sharedPanel"), s => { sharedPanel = s.val(); renderPanels(); }, fail));
+  unsubs.push(onValue(ref(db, "sharedPanels"), s => { sharedPanels = s.val() || {}; renderPanels(); renderLamix(); renderMbc(); }, fail));
+  unsubs.push(onValue(ref(db, "panelNumbers/lamix"), s => { lamixNumbers = s.val(); renderLamix(); }, fail));
+  unsubs.push(onValue(ref(db, "lamixUploads"), s => { lamixFiles = s.val() || {}; renderLamix(); }, fail));
+  unsubs.push(onValue(ref(db, "lamixClaims"), s => {
+    lamixClaims = s.val() || {};
+    claimsReady = true;
+    renderLamix();
+  }, e => { toast("Claims: " + (e.message || e), true); }));
+  unsubs.push(onValue(ref(db, "panelNumbers/mbc"), s => { mbcNumbers = s.val(); renderMbc(); }, fail));
+  unsubs.push(onValue(ref(db, "mbcUploads"), s => { mbcFiles = s.val() || {}; renderMbc(); }, fail));
+  unsubs.push(onValue(ref(db, "mbcClaims"), s => {
+    mbcClaims = s.val() || {};
+    mbcClaimsReady = true;
+    renderMbc();
+  }, e => { toast("MBC Claims: " + (e.message || e), true); }));
+  unsubs.push(onValue(ref(db, "config"), s => {
+    const c = s.val() || {};
+    if(document.activeElement !== $("#c-join")) $("#c-join").value = c.joinChannelUrl || "";
+    if(document.activeElement !== $("#c-admin")) $("#c-admin").value = c.adminUrl || "";
+    if(document.activeElement !== $("#c-devtext")) $("#c-devtext").value = c.developerText || "";
+    if(document.activeElement !== $("#c-dev")) $("#c-dev").value = c.developerUrl || "";
+    renderActivationControl(c.activationEnabled !== false);
+  }, fail));
+});
+$("#lbtn").onclick = async () => {
+  $("#lerr").textContent = "";
+  const email = $("#lemail").value.trim(), pass = $("#lpass").value;
+  const bad = msg => { $("#lerr").textContent = msg; const c = $("#login .card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); };
+  if(!email || !pass){ bad("Enter email and password"); return; }
+  $("#lbtn").disabled = true;
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch(e){ bad("Login failed: " + (e.code || e.message).replace("auth/", "")); }
+  $("#lbtn").disabled = false;
+};
+$("#lpass").onkeydown = e => { if(e.key === "Enter") $("#lbtn").click(); };
+$("#logout").onclick = async () => { if(await confirmBox("Log out of the admin panel?", "Log out")) signOut(auth); };
+
+const titles = { dash:"Dashboard", key:"Key", list:"Active", panel:"Panel", set:"Settings" };
+function go(p){
+  const changed = p !== page;
+  page = p;
+  navKeys.forEach(x => $("#p-" + x).classList.toggle("hidden", x !== p));
+  $$("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  movePill(p);
+  $("#ptitle").textContent = titles[p];
+  $("#psub").textContent = "";
+  if(p === "list") lastListKey = null;
+  if(p === "dash" && changed) replayCounts();
+  if(p === "list") renderAll();
+  window.scrollTo(0, 0);
+}
+$("nav.bottom").onclick = e => { const b = e.target.closest("button"); if(b) go(b.dataset.p); };
+
+function renderAll(){
+  const n = now(), c = { total:0, active:0, expired:0, rejected:0, pending:0 };
+  Object.values(devices).forEach(d => { c.total++; c[statusOf(d)]++; });
+  setNum($("#s-total"), c.total); setNum($("#s-active"), c.active);
+  setNum($("#s-expired"), c.expired); setNum($("#s-rejected"), c.rejected);
+  lastSig = sig();
+
+  let html, key;
+  const rows = Object.entries(devices).map(([id, d]) => [id, d, statusOf(d)])
+    .filter(([, , s]) => filter === "all" ? s !== "pending" : s === filter)
+    .sort((a, b) => (b[1].activatedAt || b[1].lastSeen || 0) - (a[1].activatedAt || a[1].lastSeen || 0));
+  key = "login|" + filter + "|" + rows.map(([id, d, s]) => id + s + (d.expiresAt || 0) + (d.durationMs || 0)).join(",");
+  const animate = key !== lastListKey; lastListKey = key;
+  html = rows.length ? rows.map(([id, d, s], i) => `
+    <div class="item${animate ? " enter" : ""}" style="--i:${Math.min(i, 10)}"><div class="head"><span class="id">${esc(id)}</span><span class="badge b-${s}">${s[0].toUpperCase() + s.slice(1)}</span></div>
+    <div class="meta">${esc(d.model || "Unknown device")}${d.durationMs ? " · " + esc(durLabel(d.durationMs)) : ""}</div>
+    ${s === "active" ? (d.durationMs === -1 ? `<div class="meta">Never expires</div>` : `<div class="meta">Time left: <b data-exp="${+d.expiresAt}">${remainText(d.expiresAt, n)}</b></div>`) : ""}
+    ${s === "expired" ? `<div class="meta">Expired ${ago(d.expiresAt, n)}</div>` : ""}
+    <div class="actions"><button class="btn sm" data-edit="${esc(id)}">${icons.edit}Edit</button><button class="btn danger sm" data-del="${esc(id)}">${icons.remove}Delete</button></div></div>`).join("")
+    : `<div class="empty item enter">No keys here</div>`;
+  $("#key-list").innerHTML = html;
+}
+const sig = () => Object.entries(devices).map(([k, d]) => k + statusOf(d)).join("|");
+setInterval(() => {
+  const n = now();
+  $$("[data-exp]").forEach(el => el.textContent = remainText(+el.dataset.exp, n));
+  if(sig() !== lastSig) renderAll();
+}, 1000);
+
+function syncMode(){
+  const input = $("#kid"), label = $("#klabel");
+  label.textContent = "Device ID";
+  input.placeholder = "A7F3-92KD-48QX-71ZM";
+  input.maxLength = 19;
+  input.inputMode = "text";
+  input.autocapitalize = "characters";
+  $("#dur-fields").classList.remove("hidden");
+  if(editId){ $("#key-title").textContent = "Edit key"; $("#khint").textContent = "Editing a login key restarts its access period when you save."; return; }
+  $("#key-title").textContent = "Activate device";
+  $("#ksave").innerHTML = activateLabel;
+  $("#khint").textContent = "Pressing Activate now writes the device as Active directly—no approval or reject step. The access period starts as soon as you confirm.";
+}
+function resetForm(){
+  editId = null; $("#kid").value = ""; $("#kid").disabled = false;
+  $("#kdur").value = 1; $("#kunit").value = "86400000"; syncUnit(); syncMode();
+}
+function syncUnit(){ const inf = $("#kunit").value === "inf"; $("#kdur").disabled = inf; $("#kdur").style.opacity = inf ? .4 : 1; }
+$("#kunit").onchange = syncUnit;
+$("#qchips").onclick = e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  $$("#qchips .chip").forEach(x => x.classList.toggle("on", x === c));
+  $("#kdur").value = c.dataset.n; $("#kunit").value = c.dataset.u; syncUnit();
+};
+$("#kid").oninput = e => {
+  const c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+  e.target.value = (c.match(/.{1,4}/g) || []).join("-");
+};
+$("#ksave").onclick = async () => {
+  const id = editId || normId($("#kid").value);
+  if(!id) return toast("Enter a valid 16-character Device ID", true);
+  const t = now();
+  const btn = $("#ksave");
+
+  const inf = $("#kunit").value === "inf";
+  let ms = -1, exp = FOREVER;
+  if(!inf){
+    const num = parseFloat($("#kdur").value);
+    if(!(num > 0)) return toast("Enter a valid duration", true);
+    ms = Math.round(num * Number($("#kunit").value)); exp = t + ms;
+  }
+  btn.disabled = true; btn.classList.add("loading");
+  try {
+    await update(ref(db, "devices/" + id), { status:"active", expiresAt:exp, durationMs:ms, activatedAt:t });
+    toast(editId ? "Key updated" : "Device activated");
+    btn.classList.remove("loading"); btn.classList.add("done"); setTimeout(() => btn.classList.remove("done"), 500);
+    const wasEdit = !!editId; resetForm(); $$("#qchips .chip").forEach(x => x.classList.remove("on")); if(wasEdit) go("list");
+  } catch(e){ toast("Save failed: " + (e.message || e), true); }
+  btn.classList.remove("loading"); btn.disabled = false;
+};
+
+$("#fchips").onclick = e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  filter = c.dataset.f; $$("#fchips .chip").forEach(x => x.classList.toggle("on", x === c)); renderAll();
+};
+$("#key-list").onclick = async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const ed = b.dataset.edit, del = b.dataset.del;
+  if(ed){
+    resetForm(); editId = ed; $("#kid").value = ed; $("#kid").disabled = true;
+    const ms = devices[ed]?.durationMs;
+    if(ms === -1){ $("#kunit").value = "inf"; syncUnit(); }
+    else if(ms){ const u = ms % 86400000 === 0 ? 86400000 : ms % 3600000 === 0 ? 3600000 : 60000; $("#kdur").value = ms / u; $("#kunit").value = String(u); syncUnit(); }
+    syncMode(); $("#ksave").innerHTML = editLabel; go("key");
+  }
+  const fade = async item => { if(item && !reduced){ item.style.transition = "opacity .25s, transform .25s"; item.style.opacity = 0; item.style.transform = "translateX(40px) scale(.95)"; await new Promise(r => setTimeout(r, 230)); } };
+  const unfade = item => { if(item){ item.style.opacity = 1; item.style.transform = ""; } };
+  if(del && await confirmBox("Delete key " + del + "? The device will need a new key.", "Delete")){
+    const item = b.closest(".item");
+    await fade(item);
+    try { await remove(ref(db, "devices/" + del)); toast("Deleted"); } catch(er){ toast(er.message, true); unfade(item); }
+  }
+};
+$("#killall").onclick = async () => {
+  const ids = Object.entries(devices).filter(([, d]) => d.status === "active").map(([id]) => id);
+  if(!ids.length) return toast("No active keys to kill");
+  if(!await confirmBox("Kill all " + ids.length + " active key(s)? Every device will be locked immediately.", "Kill All")) return;
+  const upd = {}; ids.forEach(id => upd[id + "/status"] = "rejected");
+  try { await update(ref(db, "devices"), upd); toast(ids.length + " key(s) killed"); } catch(e){ toast(e.message, true); }
+};
+
+/* ---------- Panel page (Lamix, MBC Sms, or one Other panel) ---------- */
+
+function lamixState(){
+  const l = sharedPanels && sharedPanels.lamix;
+  const token = (l && l.apiKey) || "";
+  return { on: !!(l && l.active && token.trim()), token, updatedAt: (l && l.updatedAt) || 0 };
+}
+
+function mbcState(){
+  const m = sharedPanels && sharedPanels.mbc;
+  const token = (m && m.apiKey) || "";
+  return { on: !!(m && m.active && token.trim()), token, updatedAt: (m && m.updatedAt) || 0 };
+}
+
+function canonicalNumber(raw){
+  let key = String(raw).replace(/\D/g, "");
+  if(key.length > 10) key = key.slice(-10);
+  key = key.replace(/^0+/, "");
+  return key.length >= 7 ? key : "";
+}
+
+function allLamixFiles(){
+  const files = lamixFiles && typeof lamixFiles === "object" ? lamixFiles : {};
+  const out = Object.entries(files)
+    .map(([key, f]) => ({
+      key,
+      name: f.name || "numbers.txt",
+      list: String(f.list || ""),
+      count: Number(f.count) || String(f.list || "").split(/\r?\n/).filter(x => x.trim()).length,
+      updatedAt: Number(f.updatedAt) || 0
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  if(!out.length && typeof lamixNumbers === "string" && lamixNumbers.trim()){
+    const list = lamixNumbers.trim();
+    out.push({
+      key: "__legacy",
+      name: "old-upload.txt",
+      list,
+      count: list.split(/\r?\n/).filter(x => x.trim()).length,
+      updatedAt: 0,
+      legacy: true
+    });
+  }
+  if(!out.length && lamixNumbers && typeof lamixNumbers === "object" && lamixNumbers.list){
+    const list = String(lamixNumbers.list);
+    out.push({
+      key: "__legacy",
+      name: lamixNumbers.fileName || "old-upload.txt",
+      list,
+      count: Number(lamixNumbers.count) || list.split(/\r?\n/).filter(x => x.trim()).length,
+      updatedAt: Number(lamixNumbers.updatedAt) || 0,
+      legacy: true
+    });
+  }
+  return out;
+}
+
+function allMbcFiles(){
+  const files = mbcFiles && typeof mbcFiles === "object" ? mbcFiles : {};
+  return Object.entries(files)
+    .map(([key, f]) => ({
+      key,
+      name: f.name || "numbers.txt",
+      list: String(f.list || ""),
+      count: Number(f.count) || String(f.list || "").split(/\r?\n/).filter(x => x.trim()).length,
+      updatedAt: Number(f.updatedAt) || 0
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+function splitNumberCells(text){
+  return String(text).split(/\r?\n|[,;|\t]+|\s{2,}/);
+}
+
+function canonicalSetOf(files){
+  const set = new Set();
+  files.forEach(f => splitNumberCells(f.list).forEach(n => {
+    const k = canonicalNumber(n);
+    if(k) set.add(k);
+  }));
+  return set;
+}
+
+function combinedLamixNumbers(files){
+  const seen = new Set(), out = [];
+  files.forEach(f => splitNumberCells(f.list).forEach(raw => {
+    const digits = String(raw).replace(/\D/g, "");
+    if(digits.length < 7 || digits.length > 15) return;
+    const k = canonicalNumber(digits);
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    out.push(digits);
+  }));
+  return out;
+}
+
+function lamixFilePayload(f){
+  return { name: f.name, list: f.list, count: f.count, updatedAt: f.updatedAt || Date.now() };
+}
+
+function claimedNumberKeys(){
+  return new Set(claimsReady && lamixClaims && typeof lamixClaims === "object" ? Object.keys(lamixClaims) : []);
+}
+
+function mbcClaimedNumberKeys(){
+  return new Set(mbcClaimsReady && mbcClaims && typeof mbcClaims === "object" ? Object.keys(mbcClaims) : []);
+}
+
+function lamixPoolFor(files){
+  const claimed = claimedNumberKeys();
+  const combined = combinedLamixNumbers(files);
+  const available = combined.filter(n => !claimed.has(canonicalNumber(n)));
+  const numbers = {};
+  available.forEach(n => { numbers[canonicalNumber(n)] = n; });
+  return { list: available.join("\n"), numbers, count: combined.length };
+}
+
+function mbcPoolFor(files){
+  const claimed = mbcClaimedNumberKeys();
+  const combined = combinedLamixNumbers(files);
+  const available = combined.filter(n => !claimed.has(canonicalNumber(n)));
+  const numbers = {};
+  available.forEach(n => { numbers[canonicalNumber(n)] = n; });
+  return { list: available.join("\n"), numbers, count: combined.length };
+}
+
+function lamixFilesUpdate(files){
+  const t = Date.now();
+  const upd = {};
+  files.forEach((f, i) => {
+    if(!f.key || f.key === "__legacy") f.key = "legacy" + t + "_" + i;
+    upd["lamixUploads/" + f.key] = lamixFilePayload(f);
+  });
+  const pool = lamixPoolFor(files);
+  upd["panelNumbers/lamix/list"] = pool.list;
+  upd["panelNumbers/lamix/count"] = pool.count;
+  upd["panelNumbers/lamix/fileName"] = files.length === 1 ? files[0].name : files.length + " files";
+  upd["panelNumbers/lamix/updatedAt"] = t;
+  upd["panelNumbers/lamix/files"] = null;
+  upd["panelNumbers/lamix/numbers"] = pool.numbers;
+  return upd;
+}
+
+function mbcFilesUpdate(files){
+  const t = Date.now();
+  const upd = {};
+  files.forEach((f, i) => {
+    if(!f.key) f.key = "f" + t + "_" + i;
+    upd["mbcUploads/" + f.key] = lamixFilePayload(f);
+  });
+  const pool = mbcPoolFor(files);
+  upd["panelNumbers/mbc/list"] = pool.list;
+  upd["panelNumbers/mbc/count"] = pool.count;
+  upd["panelNumbers/mbc/fileName"] = files.length === 1 ? files[0].name : files.length + " files";
+  upd["panelNumbers/mbc/updatedAt"] = t;
+  upd["panelNumbers/mbc/numbers"] = pool.numbers;
+  return upd;
+}
+
+let syncListTimer = null;
+function syncLegacyList(){
+  clearTimeout(syncListTimer);
+  syncListTimer = setTimeout(syncLegacyListNow, 2000);
+}
+function syncLegacyListNow(){
+  const files = allLamixFiles();
+  if(!files.length || !claimsReady) return;
+  const pool = lamixPoolFor(files);
+  const current = (typeof lamixNumbers === "string" ? lamixNumbers : String((lamixNumbers && lamixNumbers.list) || ""))
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean).join("\n");
+  const oldNumbers = (lamixNumbers && lamixNumbers.numbers && typeof lamixNumbers.numbers === "object")
+    ? lamixNumbers.numbers : {};
+  const sig = o => Object.keys(o).sort().map(k => k + "=" + o[k]).join("|");
+  const upd = {};
+  if(pool.list !== current) upd["panelNumbers/lamix/list"] = pool.list;
+  if(sig(oldNumbers) !== sig(pool.numbers)) upd["panelNumbers/lamix/numbers"] = pool.numbers;
+  if(Object.keys(upd).length){
+    update(ref(db), upd).catch(er => toast("List sync: " + (er.message || er), true));
+  }
+}
+
+let syncMbcTimer = null;
+function syncMbcList(){
+  clearTimeout(syncMbcTimer);
+  syncMbcTimer = setTimeout(syncMbcListNow, 2000);
+}
+function syncMbcListNow(){
+  const files = allMbcFiles();
+  if(!files.length || !mbcClaimsReady) return;
+  const pool = mbcPoolFor(files);
+  const current = String((mbcNumbers && mbcNumbers.list) || "")
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean).join("\n");
+  const oldNumbers = (mbcNumbers && mbcNumbers.numbers && typeof mbcNumbers.numbers === "object")
+    ? mbcNumbers.numbers : {};
+  const sig = o => Object.keys(o).sort().map(k => k + "=" + o[k]).join("|");
+  const upd = {};
+  if(pool.list !== current) upd["panelNumbers/mbc/list"] = pool.list;
+  if(sig(oldNumbers) !== sig(pool.numbers)) upd["panelNumbers/mbc/numbers"] = pool.numbers;
+  if(Object.keys(upd).length){
+    update(ref(db), upd).catch(er => toast("MBC sync: " + (er.message || er), true));
+  }
+}
+
+let numbersWriting = false;
+function ensureNumbersNode(){
+  if(numbersWriting || !claimsReady) return;
+  if(!(lamixNumbers && typeof lamixNumbers === "object")) return;
+  if(lamixNumbers.numbers && typeof lamixNumbers.numbers === "object") return;
+  const list = String(lamixNumbers.list || "");
+  if(!list.trim()) return;
+  const claimed = claimedNumberKeys();
+  const numbers = {};
+  splitNumberCells(list).forEach(n => {
+    const digits = String(n).replace(/\D/g, "");
+    const key = canonicalNumber(digits);
+    if(digits.length >= 7 && digits.length <= 15 && key && !claimed.has(key)) numbers[key] = digits;
+  });
+  if(!Object.keys(numbers).length) return;
+  numbersWriting = true;
+  update(ref(db), { "panelNumbers/lamix/numbers": numbers })
+    .then(() => { numbersWriting = false; })
+    .catch(er => { numbersWriting = false; toast("Numbers node: " + (er.message || er), true); });
+}
+
+function remainingNumbers(list, claimedSet = claimedNumberKeys()){
+  return list.filter(n => !claimedSet.has(canonicalNumber(n))).length;
+}
+
+function renderLamixFiles(){
+  const files = allLamixFiles();
+  const list = $("#lamix-file-list");
+  const all = combinedLamixNumbers(files);
+  const claimed = claimedNumberKeys();
+  const left = remainingNumbers(all, claimed);
+  const given = claimed.size;
+  $("#lamix-total").textContent = all.length;
+  $("#lamix-left").textContent = left;
+  $("#lamix-given").textContent = given;
+  $("#lamix-files-count").textContent = files.length ? files.length + " file(s)" : "";
+  if(!files.length){
+    list.innerHTML = `<div class="empty">No files uploaded yet</div>`;
+    return;
+  }
+  list.innerHTML = files.map((f, i) => {
+    const nums = combinedLamixNumbers([f]);
+    const fLeft = remainingNumbers(nums, claimed);
+    return `
+    <div class="item lamix-file enter" style="--i:${Math.min(i, 10)}">
+      <div class="head"><span class="name">${esc(f.name)}</span><span class="pill-num">${nums.length} numbers · ${fLeft} remaining</span></div>
+      <div class="meta">${f.updatedAt ? "Uploaded " + ago(f.updatedAt, now()) : "Uploaded file"}${f.legacy ? " · old upload, will be migrated on next save" : ""}</div>
+      <div class="actions"><button class="btn danger sm" data-lamix-del="${esc(f.key)}">${icons.remove}Delete</button></div>
+    </div>`;
+  }).join("");
+}
+
+function renderMbcFiles(){
+  const files = allMbcFiles();
+  const list = $("#mbc-file-list");
+  const all = combinedLamixNumbers(files);
+  const claimed = mbcClaimedNumberKeys();
+  const left = remainingNumbers(all, claimed);
+  const given = claimed.size;
+  $("#mbc-total").textContent = all.length;
+  $("#mbc-left").textContent = left;
+  $("#mbc-given").textContent = given;
+  $("#mbc-files-count").textContent = files.length ? files.length + " file(s)" : "";
+  if(!files.length){
+    list.innerHTML = `<div class="empty">No files uploaded yet</div>`;
+    return;
+  }
+  list.innerHTML = files.map((f, i) => {
+    const nums = combinedLamixNumbers([f]);
+    const fLeft = remainingNumbers(nums, claimed);
+    return `
+    <div class="item lamix-file enter" style="--i:${Math.min(i, 10)}">
+      <div class="head"><span class="name">${esc(f.name)}</span><span class="pill-num">${nums.length} numbers · ${fLeft} remaining</span></div>
+      <div class="meta">${f.updatedAt ? "Uploaded " + ago(f.updatedAt, now()) : "Uploaded file"}</div>
+      <div class="actions"><button class="btn danger sm" data-mbc-del="${esc(f.key)}">${icons.remove}Delete</button></div>
+    </div>`;
+  }).join("");
+}
+
+function lamixFileInfo(){
+  const files = allLamixFiles();
+  if(!files.length) return "No number file uploaded";
+  const all = combinedLamixNumbers(files);
+  const left = remainingNumbers(all, claimedNumberKeys());
+  const given = all.length - left;
+  return all.length + " number(s) in " + files.length + " file(s) · " + left + " remaining" +
+    (given ? " · " + given + " given out" : "");
+}
+
+function mbcFileInfo(){
+  const files = allMbcFiles();
+  if(!files.length) return "No number file uploaded";
+  const all = combinedLamixNumbers(files);
+  const left = remainingNumbers(all, mbcClaimedNumberKeys());
+  const given = all.length - left;
+  return all.length + " number(s) in " + files.length + " file(s) · " + left + " remaining" +
+    (given ? " · " + given + " given out" : "");
+}
+
+const CC_MAP = {"1":["US","USA"],"7":["RU","Russia"],"20":["EG","Egypt"],"27":["ZA","South Africa"],"30":["GR","Greece"],"31":["NL","Netherlands"],"32":["BE","Belgium"],"33":["FR","France"],"34":["ES","Spain"],"36":["HU","Hungary"],"39":["IT","Italy"],"40":["RO","Romania"],"41":["CH","Switzerland"],"43":["AT","Austria"],"44":["GB","United Kingdom"],"45":["DK","Denmark"],"46":["SE","Sweden"],"47":["NO","Norway"],"48":["PL","Poland"],"49":["DE","Germany"],"51":["PE","Peru"],"52":["MX","Mexico"],"53":["CU","Cuba"],"54":["AR","Argentina"],"55":["BR","Brazil"],"56":["CL","Chile"],"57":["CO","Colombia"],"58":["VE","Venezuela"],"60":["MY","Malaysia"],"61":["AU","Australia"],"62":["ID","Indonesia"],"63":["PH","Philippines"],"64":["NZ","New Zealand"],"65":["SG","Singapore"],"66":["TH","Thailand"],"81":["JP","Japan"],"82":["KR","South Korea"],"84":["VN","Vietnam"],"86":["CN","China"],"90":["TR","Turkey"],"91":["IN","India"],"92":["PK","Pakistan"],"93":["AF","Afghanistan"],"94":["LK","Sri Lanka"],"95":["MM","Myanmar"],"98":["IR","Iran"],"211":["SS","South Sudan"],"212":["MA","Morocco"],"213":["DZ","Algeria"],"216":["TN","Tunisia"],"218":["LY","Libya"],"220":["GM","Gambia"],"221":["SN","Senegal"],"222":["MR","Mauritania"],"223":["ML","Mali"],"224":["GN","Guinea"],"225":["CI","Ivory Coast"],"226":["BF","Burkina Faso"],"227":["NE","Niger"],"228":["TG","Togo"],"229":["BJ","Benin"],"230":["MU","Mauritius"],"231":["LR","Liberia"],"232":["SL","Sierra Leone"],"233":["GH","Ghana"],"234":["NG","Nigeria"],"235":["TD","Chad"],"236":["CF","Central African Rep."],"237":["CM","Cameroon"],"238":["CV","Cape Verde"],"239":["ST","Sao Tome & Principe"],"240":["GQ","Equatorial Guinea"],"241":["GA","Gabon"],"242":["CG","Congo"],"243":["CD","DR Congo"],"244":["AO","Angola"],"245":["GW","Guinea-Bissau"],"246":["IO","British Indian Ocean Terr."],"248":["SC","Seychelles"],"249":["SD","Sudan"],"250":["RW","Rwanda"],"251":["ET","Ethiopia"],"252":["SO","Somalia"],"253":["DJ","Djibouti"],"254":["KE","Kenya"],"255":["TZ","Tanzania"],"256":["UG","Uganda"],"257":["BI","Burundi"],"258":["MZ","Mozambique"],"260":["ZM","Zambia"],"261":["MG","Madagascar"],"262":["RE","Reunion"],"263":["ZW","Zimbabwe"],"264":["NA","Namibia"],"265":["MW","Malawi"],"266":["LS","Lesotho"],"267":["BW","Botswana"],"268":["SZ","Eswatini"],"269":["KM","Comoros"],"290":["SH","Saint Helena"],"291":["ER","Eritrea"],"297":["AW","Aruba"],"298":["FO","Faroe Islands"],"299":["GL","Greenland"],"350":["GI","Gibraltar"],"351":["PT","Portugal"],"352":["LU","Luxembourg"],"353":["IE","Ireland"],"354":["IS","Iceland"],"355":["AL","Albania"],"356":["MT","Malta"],"357":["CY","Cyprus"],"358":["FI","Finland"],"359":["BG","Bulgaria"],"370":["LT","Lithuania"],"371":["LV","Latvia"],"372":["EE","Estonia"],"373":["MD","Moldova"],"374":["AM","Armenia"],"375":["BY","Belarus"],"376":["AD","Andorra"],"377":["MC","Monaco"],"378":["SM","San Marino"],"380":["UA","Ukraine"],"381":["RS","Serbia"],"382":["ME","Montenegro"],"383":["XK","Kosovo"],"385":["HR","Croatia"],"386":["SI","Slovenia"],"387":["BA","Bosnia & Herzegovina"],"389":["MK","North Macedonia"],"420":["CZ","Czech Republic"],"421":["SK","Slovakia"],"423":["LI","Liechtenstein"],"500":["FK","Falkland Islands"],"501":["BZ","Belize"],"502":["GT","Guatemala"],"503":["SV","El Salvador"],"504":["HN","Honduras"],"505":["NI","Nicaragua"],"506":["CR","Costa Rica"],"507":["PA","Panama"],"508":["PM","Saint Pierre & Miquelon"],"509":["HT","Haiti"],"590":["GP","Guadeloupe"],"591":["BO","Bolivia"],"592":["GY","Guyana"],"593":["EC","Ecuador"],"594":["GF","French Guiana"],"595":["PY","Paraguay"],"596":["MQ","Martinique"],"597":["SR","Suriname"],"598":["UY","Uruguay"],"599":["CW","Curacao"],"670":["TL","Timor-Leste"],"672":["NF","Norfolk Island"],"673":["BN","Brunei"],"674":["NR","Nauru"],"675":["PG","Papua New Guinea"],"676":["TO","Tonga"],"677":["SB","Solomon Islands"],"678":["VU","Vanuatu"],"679":["FJ","Fiji"],"680":["PW","Palau"],"681":["WF","Wallis & Futuna"],"682":["CK","Cook Islands"],"683":["NU","Niue"],"685":["WS","Samoa"],"686":["KI","Kiribati"],"687":["NC","New Caledonia"],"688":["TV","Tuvalu"],"689":["PF","French Polynesia"],"690":["TK","Tokelau"],"691":["FM","Micronesia"],"692":["MH","Marshall Islands"],"850":["KP","North Korea"],"852":["HK","Hong Kong"],"853":["MO","Macau"],"855":["KH","Cambodia"],"856":["LA","Laos"],"880":["BD","Bangladesh"],"886":["TW","Taiwan"],"960":["MV","Maldives"],"961":["LB","Lebanon"],"962":["JO","Jordan"],"963":["SY","Syria"],"964":["IQ","Iraq"],"965":["KW","Kuwait"],"966":["SA","Saudi Arabia"],"967":["YE","Yemen"],"968":["OM","Oman"],"970":["PS","Palestine"],"971":["AE","United Arab Emirates"],"972":["IL","Israel"],"973":["BH","Bahrain"],"974":["QA","Qatar"],"975":["BT","Bhutan"],"976":["MN","Mongolia"],"977":["NP","Nepal"],"992":["TJ","Tajikistan"],"993":["TM","Turkmenistan"],"994":["AZ","Azerbaijan"],"995":["GE","Georgia"],"996":["KG","Kyrgyzstan"],"998":["UZ","Uzbekistan"]};
+const CC_NANP = {"204":["CA","Canada"],"226":["CA","Canada"],"236":["CA","Canada"],"249":["CA","Canada"],"250":["CA","Canada"],"257":["CA","Canada"],"263":["CA","Canada"],"289":["CA","Canada"],"306":["CA","Canada"],"343":["CA","Canada"],"354":["CA","Canada"],"365":["CA","Canada"],"367":["CA","Canada"],"368":["CA","Canada"],"382":["CA","Canada"],"403":["CA","Canada"],"416":["CA","Canada"],"418":["CA","Canada"],"431":["CA","Canada"],"437":["CA","Canada"],"438":["CA","Canada"],"450":["CA","Canada"],"468":["CA","Canada"],"474":["CA","Canada"],"506":["CA","Canada"],"514":["CA","Canada"],"519":["CA","Canada"],"548":["CA","Canada"],"579":["CA","Canada"],"581":["CA","Canada"],"584":["CA","Canada"],"587":["CA","Canada"],"604":["CA","Canada"],"613":["CA","Canada"],"639":["CA","Canada"],"647":["CA","Canada"],"672":["CA","Canada"],"683":["CA","Canada"],"705":["CA","Canada"],"709":["CA","Canada"],"742":["CA","Canada"],"778":["CA","Canada"],"780":["CA","Canada"],"782":["CA","Canada"],"807":["CA","Canada"],"819":["CA","Canada"],"825":["CA","Canada"],"867":["CA","Canada"],"873":["CA","Canada"],"879":["CA","Canada"],"902":["CA","Canada"],"905":["CA","Canada"],"942":["CA","Canada"],"787":["PR","Puerto Rico"],"939":["PR","Puerto Rico"],"809":["DO","Dominican Republic"],"829":["DO","Dominican Republic"],"849":["DO","Dominican Republic"],"876":["JM","Jamaica"],"658":["JM","Jamaica"],"242":["BS","Bahamas"],"246":["BB","Barbados"],"264":["AI","Anguilla"],"268":["AG","Antigua & Barbuda"],"284":["VG","British Virgin Islands"],"340":["VI","US Virgin Islands"],"345":["KY","Cayman Islands"],"441":["BM","Bermuda"],"473":["GD","Grenada"],"649":["TC","Turks & Caicos"],"664":["MS","Montserrat"],"670":["MP","Northern Mariana Islands"],"671":["GU","Guam"],"684":["AS","American Samoa"],"721":["SX","Sint Maarten"],"758":["LC","Saint Lucia"],"767":["DM","Dominica"],"784":["VC","Saint Vincent"],"868":["TT","Trinidad & Tobago"],"869":["KN","Saint Kitts & Nevis"]};
+
+function detectCountry(raw){
+  let d = String(raw).replace(/\D/g, "");
+  if(d.length < 7) return null;
+  if(d.startsWith("00")) d = d.slice(2);
+  else if(d.startsWith("011") && d.length >= 12) d = d.slice(3);
+  if(d.startsWith("0")){
+    if(d.length === 11 && d[1] === "1") return { iso:"BD", name:CC_MAP["880"][1], code:"+880" };
+    d = d.replace(/^0+/, "");
+  }
+  if(!d) return null;
+  let m = null;
+  for(const len of [3, 2, 1]){ if(CC_MAP[d.slice(0, len)]){ m = d.slice(0, len); break; } }
+  if(!m) return null;
+  if(m === "1"){
+    const a = CC_NANP[d.slice(1, 4)];
+    return a ? { iso:a[0], name:a[1], code:"+1" } : { iso:"US", name:CC_MAP["1"][1], code:"+1" };
+  }
+  if(m === "7" && (d[1] === "6" || d[1] === "7")) return { iso:"KZ", name:"Kazakhstan", code:"+7" };
+  return { iso:CC_MAP[m][0], name:CC_MAP[m][1], code:"+" + m };
+}
+function flagOf(iso){
+  if(!iso || iso.length !== 2) return "\u{1F310}";
+  return String.fromCodePoint(...[...iso.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+}
+function countryBreakdown(numbers){
+  const m = new Map();
+  numbers.forEach(n => {
+    const c = detectCountry(n) || { iso:"", name:"Unknown", code:"" };
+    const e = m.get(c.iso) || { ...c, n:0 };
+    e.n++; m.set(c.iso, e);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+function renderLamixCountries(){
+  const grid = $("#lamix-cc-grid");
+  if(!grid) return;
+  const list = countryBreakdown(combinedLamixNumbers(allLamixFiles()));
+  $("#lamix-cc-count").textContent = list.length ? list.length + " country(s)" : "";
+  if(!list.length){ grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Upload a number file to see its countries</div>`; return; }
+  grid.innerHTML = list.map((c, i) => `
+    <div class="cc-card" style="--i:${Math.min(i, 12)}">
+      <div class="cc-flag">${flagOf(c.iso)}</div>
+      <div class="cc-info"><div class="cc-name">${esc(c.name)}</div>
+        <div class="cc-sub">${c.iso ? `<span class="cc-iso">${esc(c.iso)}</span>` : ""}<span>${esc(c.code)}</span></div></div>
+      <div class="cc-count">${c.n}</div>
+    </div>`).join("");
+}
+
+function renderMbcCountries(){
+  const grid = $("#mbc-cc-grid");
+  if(!grid) return;
+  const list = countryBreakdown(combinedLamixNumbers(allMbcFiles()));
+  $("#mbc-cc-count").textContent = list.length ? list.length + " country(s)" : "";
+  if(!list.length){ grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Upload a number file to see its countries</div>`; return; }
+  grid.innerHTML = list.map((c, i) => `
+    <div class="cc-card" style="--i:${Math.min(i, 12)}">
+      <div class="cc-flag">${flagOf(c.iso)}</div>
+      <div class="cc-info"><div class="cc-name">${esc(c.name)}</div>
+        <div class="cc-sub">${c.iso ? `<span class="cc-iso">${esc(c.iso)}</span>` : ""}<span>${esc(c.code)}</span></div></div>
+      <div class="cc-count">${c.n}</div>
+    </div>`).join("");
+}
+
+function renderLamix(){
+  const st = lamixState();
+  const badge = $("#lamix-badge");
+  badge.textContent = st.on ? "Active in app" : "Inactive";
+  badge.className = "badge " + (st.on ? "b-active" : "b-off");
+  const input = $("#lamix-token");
+  if(document.activeElement !== input && input.dataset.dirty !== "1") input.value = st.token;
+  $("#lamix-numbers-info").textContent = lamixFileInfo();
+  renderLamixFiles();
+  renderLamixCountries();
+  ensureNumbersNode();
+  syncLegacyList();
+}
+
+function renderMbc(){
+  const st = mbcState();
+  const badge = $("#mbc-badge");
+  badge.textContent = st.on ? "Active in app" : "Inactive";
+  badge.className = "badge " + (st.on ? "b-active" : "b-off");
+  const input = $("#mbc-token");
+  if(document.activeElement !== input && input.dataset.dirty !== "1") input.value = st.token;
+  $("#mbc-numbers-info").textContent = mbcFileInfo();
+  renderMbcFiles();
+  renderMbcCountries();
+  syncMbcList();
+}
+
+function parseNumberFile(text){
+  const seen = new Set(), out = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    const row = line.split("#")[0].trim();
+    if(!row) return;
+    row.split(/[,;|\t]+|\s{2,}/).forEach(part => {
+      const cells = part.replace(/\D/g, "").length > 15 ? part.trim().split(/\s+/) : [part];
+      cells.forEach(cell => {
+        const digits = cell.replace(/\D/g, "");
+        if(digits.length < 7 || digits.length > 15) return;
+        const key = canonicalNumber(digits);
+        if(!key || seen.has(key)) return;
+        seen.add(key);
+        out.push(digits);
+      });
+    });
+  });
+  return out;
+}
+
+function resetLamixFileInput(){
+  lamixPending = [];
+  const f = $("#lamix-file");
+  if(f) f.value = "";
+  $("#lamix-file-info").textContent = "Duplicates (even in different formats) and invalid lines are removed automatically.";
+  $("#lamix-upload-label").textContent = "Upload files";
+}
+
+function resetMbcFileInput(){
+  mbcPending = [];
+  const f = $("#mbc-file");
+  if(f) f.value = "";
+  $("#mbc-file-info").textContent = "Duplicates (even in different formats) and invalid lines are removed automatically.";
+  $("#mbc-upload-label").textContent = "Upload files";
+}
+
+function renderLamixPending(duplicates){
+  const total = lamixPending.reduce((n, f) => n + f.numbers.length, 0);
+  if(!total){
+    $("#lamix-file-info").textContent = duplicates
+      ? "No new numbers — " + duplicates + " duplicate(s) skipped."
+      : "No valid phone numbers found in the selected file(s).";
+    $("#lamix-upload-label").textContent = "Upload files";
+    return;
+  }
+  const names = lamixPending.map(f => f.name + " (" + f.numbers.length + ")").join(" · ");
+  $("#lamix-file-info").textContent = total + " new number(s) ready from " + lamixPending.length +
+    " file(s): " + names + (duplicates ? " · " + duplicates + " duplicate(s) skipped" : "") +
+    " · Countries: " + countryBreakdown(lamixPending.flatMap(f => f.numbers)).map(c => flagOf(c.iso) + " " + (c.iso || "?") + " " + c.n).join(", ");
+  $("#lamix-upload-label").textContent = "Upload " + lamixPending.length + " file(s)";
+}
+
+function renderMbcPending(duplicates){
+  const total = mbcPending.reduce((n, f) => n + f.numbers.length, 0);
+  if(!total){
+    $("#mbc-file-info").textContent = duplicates
+      ? "No new numbers — " + duplicates + " duplicate(s) skipped."
+      : "No valid phone numbers found in the selected file(s).";
+    $("#mbc-upload-label").textContent = "Upload files";
+    return;
+  }
+  const names = mbcPending.map(f => f.name + " (" + f.numbers.length + ")").join(" · ");
+  $("#mbc-file-info").textContent = total + " new number(s) ready from " + mbcPending.length +
+    " file(s): " + names + (duplicates ? " · " + duplicates + " duplicate(s) skipped" : "") +
+    " · Countries: " + countryBreakdown(mbcPending.flatMap(f => f.numbers)).map(c => flagOf(c.iso) + " " + (c.iso || "?") + " " + c.n).join(", ");
+  $("#mbc-upload-label").textContent = "Upload " + mbcPending.length + " file(s)";
+}
+
+async function queueLamixFiles(fileList){
+  const picked = [...(fileList || [])];
+  if(!picked.length) return;
+  const existing = canonicalSetOf(allLamixFiles());
+  claimedNumberKeys().forEach(k => existing.add(k));
+  lamixPending.forEach(f => f.numbers.forEach(n => {
+    const k = canonicalNumber(n);
+    if(k) existing.add(k);
+  }));
+  let duplicates = 0, unreadable = 0;
+  for(const file of picked){
+    let text = "";
+    try { text = await file.text(); } catch(_) { unreadable++; continue; }
+    const numbers = [];
+    parseNumberFile(text).forEach(n => {
+      const key = canonicalNumber(n);
+      if(!key) return;
+      if(existing.has(key)){ duplicates++; return; }
+      existing.add(key);
+      numbers.push(n);
+    });
+    if(numbers.length) lamixPending.push({ name: file.name, numbers });
+  }
+  renderLamixPending(duplicates);
+  if(unreadable) toast(unreadable + " file(s) could not be read", true);
+}
+
+async function queueMbcFiles(fileList){
+  const picked = [...(fileList || [])];
+  if(!picked.length) return;
+  const existing = canonicalSetOf(allMbcFiles());
+  mbcClaimedNumberKeys().forEach(k => existing.add(k));
+  mbcPending.forEach(f => f.numbers.forEach(n => {
+    const k = canonicalNumber(n);
+    if(k) existing.add(k);
+  }));
+  let duplicates = 0, unreadable = 0;
+  for(const file of picked){
+    let text = "";
+    try { text = await file.text(); } catch(_) { unreadable++; continue; }
+    const numbers = [];
+    parseNumberFile(text).forEach(n => {
+      const key = canonicalNumber(n);
+      if(!key) return;
+      if(existing.has(key)){ duplicates++; return; }
+      existing.add(key);
+      numbers.push(n);
+    });
+    if(numbers.length) mbcPending.push({ name: file.name, numbers });
+  }
+  renderMbcPending(duplicates);
+  if(unreadable) toast(unreadable + " file(s) could not be read", true);
+}
+
+$("#lamix-token").addEventListener("input", e => { e.target.dataset.dirty = "1"; });
+$("#lamix-file").addEventListener("change", e => queueLamixFiles(e.target.files).then(() => { e.target.value = ""; }));
+$("#lamix-activate").onclick = async () => {
+  const token = $("#lamix-token").value.trim();
+  if(!token) return toast("Paste the Lamix REST API token first", true);
+  if(!claimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const btn = $("#lamix-activate");
+  btn.disabled = true;
+  try {
+    const t = Date.now();
+    const files = allLamixFiles();
+    lamixPending.forEach((pf, i) => {
+      files.push({
+        key: "f" + t + "_" + i,
+        name: pf.name,
+        list: pf.numbers.join("\n"),
+        count: pf.numbers.length,
+        updatedAt: t
+      });
+    });
+    const upd = (lamixPending.length || files.some(f => f.key === "__legacy"))
+      ? lamixFilesUpdate(files)
+      : {};
+    upd["panelNumbers/lamix/files"] = null;
+    upd["sharedPanels/lamix"] = { panel:"lamix", apiKey:token, active:true, updatedAt:t };
+    upd["sharedPanels/mbc/active"] = false;
+    upd["sharedPanels/other"] = null;
+    upd["sharedPanel"] = null;
+    await update(ref(db), upd);
+    const added = lamixPending.length;
+    $("#lamix-token").dataset.dirty = "";
+    resetLamixFileInput();
+    toast(added ? "Lamix activated, " + added + " file(s) uploaded" : "Lamix activated");
+  } catch(er){ toast("Lamix save failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+$("#lamix-upload").onclick = async () => {
+  if(!lamixPending.length) return toast("Choose one or more number files first", true);
+  if(!claimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const btn = $("#lamix-upload");
+  btn.disabled = true;
+  const t = Date.now();
+  const files = allLamixFiles();
+  lamixPending.forEach((pf, i) => {
+    files.push({
+      key: "f" + t + "_" + i,
+      name: pf.name,
+      list: pf.numbers.join("\n"),
+      count: pf.numbers.length,
+      updatedAt: t
+    });
+  });
+  const added = lamixPending.length;
+  const total = lamixPending.reduce((n, f) => n + f.numbers.length, 0);
+  try {
+    await update(ref(db), lamixFilesUpdate(files));
+    resetLamixFileInput();
+    toast(added + " file(s) / " + total + " number(s) uploaded");
+  } catch(er){ toast("Upload failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+
+$("#lamix-paste-add").onclick = async () => {
+  const box = $("#lamix-paste");
+  if(!claimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const parsed = parseNumberFile(box.value || "");
+  if(!parsed.length) return toast("No valid numbers found (7–15 digits)", true);
+  const existing = canonicalSetOf(allLamixFiles());
+  claimedNumberKeys().forEach(k => existing.add(k));
+  const fresh = [];
+  parsed.forEach(n => {
+    const k = canonicalNumber(n);
+    if(!k || existing.has(k)) return;
+    existing.add(k);
+    fresh.push(n);
+  });
+  if(!fresh.length) return toast("All of these numbers already exist or were given out", true);
+  const btn = $("#lamix-paste-add");
+  btn.disabled = true;
+  const t = Date.now();
+  const files = allLamixFiles();
+  files.push({ key:"f" + t + "_paste", name:"Pasted numbers", list:fresh.join("\n"), count:fresh.length, updatedAt:t });
+  try {
+    await update(ref(db), lamixFilesUpdate(files));
+    box.value = "";
+    toast(fresh.length + " number(s) added to the app pool");
+  } catch(er){ toast("Add failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+
+$("#lamix-off").onclick = async () => {
+  if(!await confirmBox("Deactivate Lamix? The app will stop using Lamix numbers and OTPs until it is activated again.", "Deactivate")) return;
+  try {
+    await update(ref(db, "sharedPanels/lamix"), { active:false, updatedAt:Date.now() });
+    toast("Lamix deactivated");
+  } catch(e){ toast(e.message, true); }
+};
+$("#lamix-clear").onclick = async () => {
+  if(!await confirmBox("Delete all Lamix number files? All remaining numbers will be removed from the app.", "Delete all")) return;
+  try {
+    await update(ref(db), { "panelNumbers/lamix": null, "lamixUploads": null });
+    resetLamixFileInput();
+    toast("All Lamix number files deleted");
+  } catch(e){ toast(e.message, true); }
+};
+$("#lamix-file-list").onclick = async e => {
+  const btn = e.target.closest("[data-lamix-del]");
+  if(!btn) return;
+  if(!claimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const key = btn.dataset.lamixDel;
+  const files = allLamixFiles();
+  const target = files.find(f => f.key === key);
+  const name = target ? target.name : "this file";
+  if(!await confirmBox("Delete " + name + "? Numbers already given to users stay used.", "Delete")) return;
+  const remaining = files.filter(f => f.key !== key);
+  try {
+    if(!remaining.length){
+      await update(ref(db), { "panelNumbers/lamix": null, "lamixUploads": null });
+      toast("File deleted — no number files left");
+      return;
+    }
+    const upd = lamixFilesUpdate(remaining);
+    if(key !== "__legacy") upd["lamixUploads/" + key] = null;
+    await update(ref(db), upd);
+    toast("File deleted");
+  } catch(er){ toast("Delete failed: " + (er.message || er), true); }
+};
+
+/* ----- MBC Sms actions ----- */
+$("#mbc-token").addEventListener("input", e => { e.target.dataset.dirty = "1"; });
+$("#mbc-file").addEventListener("change", e => queueMbcFiles(e.target.files).then(() => { e.target.value = ""; }));
+$("#mbc-activate").onclick = async () => {
+  const token = $("#mbc-token").value.trim();
+  if(!token) return toast("Paste the MBC API token first", true);
+  if(!mbcClaimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const btn = $("#mbc-activate");
+  btn.disabled = true;
+  try {
+    const t = Date.now();
+    const files = allMbcFiles();
+    mbcPending.forEach((pf, i) => {
+      files.push({
+        key: "f" + t + "_" + i,
+        name: pf.name,
+        list: pf.numbers.join("\n"),
+        count: pf.numbers.length,
+        updatedAt: t
+      });
+    });
+    const upd = mbcPending.length ? mbcFilesUpdate(files) : {};
+    upd["sharedPanels/mbc"] = { panel:"mbc", apiKey:token, active:true, updatedAt:t };
+    upd["sharedPanels/lamix/active"] = false;
+    upd["sharedPanels/other"] = null;
+    upd["sharedPanel"] = null;
+    await update(ref(db), upd);
+    const added = mbcPending.length;
+    $("#mbc-token").dataset.dirty = "";
+    resetMbcFileInput();
+    toast(added ? "MBC Sms activated, " + added + " file(s) uploaded" : "MBC Sms activated");
+  } catch(er){ toast("MBC save failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+$("#mbc-upload").onclick = async () => {
+  if(!mbcPending.length) return toast("Choose one or more number files first", true);
+  if(!mbcClaimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const btn = $("#mbc-upload");
+  btn.disabled = true;
+  const t = Date.now();
+  const files = allMbcFiles();
+  mbcPending.forEach((pf, i) => {
+    files.push({
+      key: "f" + t + "_" + i,
+      name: pf.name,
+      list: pf.numbers.join("\n"),
+      count: pf.numbers.length,
+      updatedAt: t
+    });
+  });
+  const added = mbcPending.length;
+  const total = mbcPending.reduce((n, f) => n + f.numbers.length, 0);
+  try {
+    await update(ref(db), mbcFilesUpdate(files));
+    resetMbcFileInput();
+    toast(added + " file(s) / " + total + " number(s) uploaded");
+  } catch(er){ toast("Upload failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+$("#mbc-paste-add").onclick = async () => {
+  const box = $("#mbc-paste");
+  if(!mbcClaimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const parsed = parseNumberFile(box.value || "");
+  if(!parsed.length) return toast("No valid numbers found (7–15 digits)", true);
+  const existing = canonicalSetOf(allMbcFiles());
+  mbcClaimedNumberKeys().forEach(k => existing.add(k));
+  const fresh = [];
+  parsed.forEach(n => {
+    const k = canonicalNumber(n);
+    if(!k || existing.has(k)) return;
+    existing.add(k);
+    fresh.push(n);
+  });
+  if(!fresh.length) return toast("All of these numbers already exist or were given out", true);
+  const btn = $("#mbc-paste-add");
+  btn.disabled = true;
+  const t = Date.now();
+  const files = allMbcFiles();
+  files.push({ key:"f" + t + "_paste", name:"Pasted numbers", list:fresh.join("\n"), count:fresh.length, updatedAt:t });
+  try {
+    await update(ref(db), mbcFilesUpdate(files));
+    box.value = "";
+    toast(fresh.length + " number(s) added to the MBC pool");
+  } catch(er){ toast("Add failed: " + (er.message || er), true); }
+  btn.disabled = false;
+};
+$("#mbc-off").onclick = async () => {
+  if(!await confirmBox("Deactivate MBC Sms? The app will stop using MBC Sms numbers and OTPs until it is activated again.", "Deactivate")) return;
+  try {
+    await update(ref(db, "sharedPanels/mbc"), { active:false, updatedAt:Date.now() });
+    toast("MBC Sms deactivated");
+  } catch(e){ toast(e.message, true); }
+};
+$("#mbc-clear").onclick = async () => {
+  if(!await confirmBox("Delete all MBC Sms number files? All remaining numbers will be removed from the app.", "Delete all")) return;
+  try {
+    await update(ref(db), { "panelNumbers/mbc": null, "mbcUploads": null });
+    resetMbcFileInput();
+    toast("All MBC Sms number files deleted");
+  } catch(e){ toast(e.message, true); }
+};
+$("#mbc-file-list").onclick = async e => {
+  const btn = e.target.closest("[data-mbc-del]");
+  if(!btn) return;
+  if(!mbcClaimsReady) return toast("Still loading given-out numbers, please retry in a moment", true);
+  const key = btn.dataset.mbcDel;
+  const files = allMbcFiles();
+  const target = files.find(f => f.key === key);
+  const name = target ? target.name : "this file";
+  if(!await confirmBox("Delete " + name + "? Numbers already given to users stay used.", "Delete")) return;
+  const remaining = files.filter(f => f.key !== key);
+  try {
+    if(!remaining.length){
+      await update(ref(db), { "panelNumbers/mbc": null, "mbcUploads": null });
+      toast("File deleted — no number files left");
+      return;
+    }
+    const upd = mbcFilesUpdate(remaining);
+    upd["mbcUploads/" + key] = null;
+    await update(ref(db), upd);
+    toast("File deleted");
+  } catch(er){ toast("Delete failed: " + (er.message || er), true); }
+};
+
+/* ----- Other panel ----- */
+$("#panel-list").innerHTML = PANELS.map(p => `
+  <div class="item" data-pid="${p.id}">
+    <div class="head"><span class="id">${esc(p.name)}</span><span class="badge b-off" data-badge>Inactive</span></div>
+    <input class="keyin" data-pkey placeholder="API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div class="actions"><button class="btn sm" data-psave>${icons.check}Save key</button><button class="btn primary sm" data-pact>Activate</button></div>
+  </div>`).join("");
+$("#panel-list").addEventListener("input", e => {
+  const input = e.target.closest("[data-pkey]");
+  if(input) input.dataset.dirty = "1";
+});
+function otherPanel(){
+  if(lamixState().on || mbcState().on) return null;
+  const sp = sharedPanels || {};
+  const o = sp.other;
+  if(o) return (o.active && o.panel && o.apiKey) ? { panel:o.panel, apiKey:o.apiKey } : null;
+  if(Object.keys(sp).length) return null;
+  if(sharedPanel && sharedPanel.panel && sharedPanel.apiKey) return { panel:sharedPanel.panel, apiKey:sharedPanel.apiKey };
+  return null;
+}
+function renderPanels(){
+  const lamixOn = lamixState().on;
+  const mbcOn = mbcState().on;
+  const active = otherPanel();
+  $$("#panel-list .item").forEach(card => {
+    const id = card.dataset.pid, on = !!active && active.panel === id;
+    const badge = card.querySelector("[data-badge]"), input = card.querySelector("[data-pkey]"), act = card.querySelector("[data-pact]");
+    badge.textContent = on ? "Active in app" : (lamixOn ? "Lamix active" : (mbcOn ? "MBC active" : "Inactive"));
+    badge.className = "badge " + (on ? "b-active" : "b-off");
+    act.textContent = on ? "Deactivate" : "Activate";
+    act.className = "btn sm " + (on ? "danger" : "primary");
+    if(document.activeElement !== input && input.dataset.dirty !== "1")
+      input.value = (on && active.apiKey) || panelKeys[id] || "";
+  });
+  const name = active ? (PANELS.find(p => p.id === active.panel)?.name || active.panel) : null;
+  $("#panel-now").textContent = lamixOn
+    ? "Lamix is the active panel"
+    : mbcOn
+      ? "MBC Sms is the active panel"
+      : (name ? "Active panel: " + name : "No panel active");
+  $("#panel-off").classList.toggle("hidden", !name);
+}
+$("#panel-list").onclick = async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const card = b.closest(".item"), id = card.dataset.pid, input = card.querySelector("[data-pkey]");
+  const name = PANELS.find(p => p.id === id)?.name || id;
+  const val = input.value.trim(), active = otherPanel(), isActive = !!active && active.panel === id, t = Date.now();
+  try {
+    if(b.hasAttribute("data-psave")){
+      if(!val){
+        const upd = { ["panelKeys/" + id]: null };
+        if(isActive){ upd["sharedPanels/other"] = null; upd["sharedPanel"] = null; }
+        await update(ref(db), upd);
+        input.value = ""; input.dataset.dirty = "";
+        toast(isActive ? "Key cleared, panel deactivated" : "Key cleared");
+      } else {
+        const upd = { ["panelKeys/" + id]: val };
+        if(isActive){
+          upd["sharedPanels/other/apiKey"] = val;
+          upd["sharedPanels/other/updatedAt"] = t;
+          upd["sharedPanel"] = null;
+        }
+        await update(ref(db), upd);
+        input.dataset.dirty = "";
+        toast("Key saved");
+      }
+    } else if(b.hasAttribute("data-pact")){
+      if(isActive){
+        await update(ref(db), { "sharedPanels/other": null, "sharedPanel": null });
+        toast(name + " deactivated");
+      } else {
+        if(!val) return toast("Add an API key first", true);
+        if(lamixState().on && !await confirmBox("Lamix is active. Activating " + name + " will turn Lamix off. Continue?", "Activate " + name)) return;
+        if(mbcState().on && !await confirmBox("MBC Sms is active. Activating " + name + " will turn MBC Sms off. Continue?", "Activate " + name)) return;
+        await update(ref(db), {
+          ["panelKeys/" + id]: val,
+          "sharedPanels/lamix/active": false,
+          "sharedPanels/mbc/active": false,
+          "sharedPanels/other": { panel:id, apiKey:val, active:true, updatedAt:t },
+          "sharedPanel": null
+        });
+        input.dataset.dirty = "";
+        toast(name + " is now the active panel");
+      }
+    }
+  } catch(er){ toast("Failed: " + (er.message || er), true); }
+};
+$("#panel-off").onclick = async () => {
+  if(!await confirmBox("Deactivate this panel? The app will have no panel until you activate one again.", "Deactivate")) return;
+  try { await update(ref(db), { "sharedPanels/other": null, "sharedPanel": null }); toast("Panel deactivated"); } catch(e){ toast(e.message, true); }
+};
+
+/* ---------- Settings ---------- */
+$("#csave").onclick = async () => {
+  const clean = v => v.trim();
+  try {
+    await update(ref(db, "config"), {
+      joinChannelUrl: clean($("#c-join").value),
+      adminUrl: clean($("#c-admin").value)
+    });
+    toast("Links saved");
+  } catch(e){ toast("Save failed: " + (e.message || e), true); }
+};
+$("#dsave").onclick = async () => {
+  const clean = v => v.trim();
+  const btn = $("#dsave");
+  btn.disabled = true;
+  try {
+    await update(ref(db, "config"), {
+      developerText: clean($("#c-devtext").value) || null,
+      developerUrl: clean($("#c-dev").value) || null
+    });
+    toast("Owner & Developer saved");
+  } catch(e){ toast("Save failed: " + (e.message || e), true); }
+  btn.disabled = false;
+};
+$("#dreset").onclick = async () => {
+  if(!await confirmBox("Reset Owner & Developer text and link to the app's built-in default?", "Reset")) return;
+  try {
+    await update(ref(db, "config"), { developerText: null, developerUrl: null });
+    $("#c-devtext").value = ""; $("#c-dev").value = "";
+    toast("Reset to app default");
+  } catch(e){ toast("Reset failed: " + (e.message || e), true); }
+};
+$("#activation-toggle").onclick = async () => {
+  const next = !activationEnabled;
+  const prompt = next
+    ? "Turn device activation back on? Devices without an active key will be locked."
+    : "Turn device activation off for every device? The app will no longer require device-key approval.";
+  if(!await confirmBox(prompt, next ? "Turn on" : "Turn off")) return;
+  const button = $("#activation-toggle");
+  button.disabled = true;
+  try {
+    await update(ref(db, "config"), { activationEnabled: next });
+    renderActivationControl(next);
+    toast(next ? "Device activation is ON" : "Device activation is OFF");
+  } catch(e) {
+    toast("Activation setting failed: " + (e.message || e), true);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+syncMode(); renderPanels(); renderLamix(); renderMbc();
+</script>
+</body>
+</html>
