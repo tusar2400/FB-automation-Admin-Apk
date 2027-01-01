@@ -40,6 +40,7 @@ textarea.keyin{min-height:92px;resize:vertical;line-height:1.5}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:13px 16px;font-weight:700;cursor:pointer;background:var(--chip);color:var(--text);transition:transform .2s var(--spring),filter .15s,box-shadow .2s}
 .btn:active{transform:scale(.96)}
 .btn.primary{background:linear-gradient(135deg,#3f789e,#326987);color:#fff;box-shadow:0 6px 14px rgba(63,120,158,.2)}
+.btn.ok{background:var(--ok-bg);color:var(--ok)}
 .btn.danger{background:var(--bad-bg);color:var(--bad)}
 .btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.6;cursor:wait}
@@ -67,11 +68,12 @@ textarea.keyin{min-height:92px;resize:vertical;line-height:1.5}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:10}
 nav.bottom .inner{display:flex;width:100%;max-width:780px;position:relative}
-nav.bottom .pill{position:absolute;top:0;bottom:0;left:0;width:20%;background:var(--chip);border-radius:12px;transition:transform .45s var(--spring);z-index:0}
-nav.bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;color:var(--muted);font-size:11.5px;cursor:pointer;position:relative;z-index:1;transition:color .25s}
+nav.bottom .pill{position:absolute;top:0;bottom:0;left:0;width:16.6667%;background:var(--chip);border-radius:12px;transition:transform .45s var(--spring);z-index:0}
+nav.bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;color:var(--muted);font-size:11px;cursor:pointer;position:relative;z-index:1;transition:color .25s}
 nav.bottom button.on{color:var(--accent);font-weight:750}
 nav.bottom button.on svg{animation:icon-bounce .5s var(--spring)}
-nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-dot{position:absolute;top:4px;right:18%;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
 .seg{display:flex;background:var(--chip);border-radius:13px;padding:4px}
 .seg.mb{margin-bottom:14px}
 .seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;font-weight:650;color:var(--muted);transition:background .25s,color .25s,box-shadow .25s}
@@ -86,11 +88,11 @@ nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
 #toast.err{background:var(--bad);color:#fff}
 .modal{position:fixed;inset:0;background:rgba(5,17,24,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;animation:fade-in .2s ease-out both}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:360px;width:100%;box-shadow:var(--shadow);animation:pop-in .4s var(--spring) both}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:var(--shadow);animation:pop-in .4s var(--spring) both}
 .modal.out{animation:fade-out .18s ease-in both}.modal.out .box{animation:pop-out .18s ease-in both}
 .modal p{margin:0 0 16px}
 .hint{color:var(--muted);font-size:12.5px;margin-top:6px}
-@media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.card{padding:15px}.stat{padding:14px}.stat .n{font-size:30px}.row{gap:8px}.btn{padding:12px}.item .id{font-size:13px}nav.bottom button{font-size:10.5px}}
+@media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.card{padding:15px}.stat{padding:14px}.stat .n{font-size:30px}.row{gap:8px}.btn{padding:12px}.item .id{font-size:13px}nav.bottom button{font-size:10px}}
 .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);animation:float 4s ease-in-out infinite}
 .brand-mark svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .secure-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:700;color:#fff}
@@ -193,6 +195,7 @@ nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width
       <div class="stat ok"><div class="stat-head"><div class="n" id="s-active">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19 7"/></svg></span></div><div class="l">Active</div></div>
       <div class="stat warn"><div class="stat-head"><div class="n" id="s-expired">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span></div><div class="l">Expired</div></div>
       <div class="stat bad"><div class="stat-head"><div class="n" id="s-rejected">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div><div class="l">Rejected</div></div>
+      <div class="stat warn wide" id="dash-pay-card" style="cursor:pointer"><div class="stat-head"><div class="n" id="s-pay-pending">0</div><span class="stat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span></div><div class="l">Pending Payment Requests (Tap to view)</div></div>
     </div>
   </section>
 
@@ -214,6 +217,7 @@ nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width
           <span class="chip" data-n="1" data-u="3600000">1 hour</span>
           <span class="chip" data-n="1" data-u="86400000">1 day</span>
           <span class="chip" data-n="7" data-u="86400000">7 days</span>
+          <span class="chip" data-n="15" data-u="86400000">15 days</span>
           <span class="chip" data-n="30" data-u="86400000">30 days</span>
           <span class="chip" data-n="1" data-u="inf">Unlimited</span>
         </div>
@@ -235,6 +239,74 @@ nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width
         <button class="btn danger sm" id="killall"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5m4-5v5"/></svg>Kill All</button>
       </div>
       <div id="key-list"></div>
+    </div>
+  </section>
+
+  <section id="p-plans" class="hidden">
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h2>Package &amp; Free Trial System</h2></div>
+      <div class="hint">Controls the middle screen (after Device Activation, before the Browser). Free Trial is 1-time per Device ID and stays saved even after Clear Data or Reinstall.</div>
+      <div class="toolbar" style="margin-top:14px">
+        <span>Package Screen: <span class="badge b-active" id="sub-sys-badge">ON</span></span>
+        <button class="btn sm danger" id="sub-sys-toggle">Turn off</button>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <span>Free Trial Option: <span class="badge b-active" id="sub-trial-badge">ON</span></span>
+        <button class="btn sm danger" id="sub-trial-toggle">Turn off</button>
+      </div>
+      <label for="sub-trial-val">Free Trial Duration</label>
+      <div class="row">
+        <input id="sub-trial-val" type="number" min="1" step="any" value="1">
+        <select id="sub-trial-unit">
+          <option value="3600000">Hours</option>
+          <option value="86400000" selected>Days</option>
+        </select>
+      </div>
+      <button class="btn primary block" style="margin-top:14px" id="sub-trial-save">${""}Save Trial Settings</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><h2>Payment Methods (bKash / Nagad / Rocket)</h2></div>
+      <div class="hint">Turn each payment method ON or OFF, edit your number, type (Personal/Agent), and instruction. Only ON methods appear in the app.</div>
+      <div id="pay-methods-list"></div>
+      <button class="btn primary block" style="margin-top:14px" id="pay-methods-save">Save Payment Methods</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></span><h2 id="pkg-form-title">Premium Packages</h2></div>
+      <div class="hint">Add, edit, enable/disable, or delete packages. All active packages appear on the user's Package screen.</div>
+      <label for="pkg-name">Package Title</label>
+      <input id="pkg-name" placeholder="e.g. 7 Days (1 Week)">
+      <div class="row">
+        <div>
+          <label for="pkg-days">Days</label>
+          <input id="pkg-days" type="number" min="1" step="1" placeholder="7">
+        </div>
+        <div>
+          <label for="pkg-price">Price (BDT)</label>
+          <input id="pkg-price" placeholder="150">
+        </div>
+      </div>
+      <label for="pkg-desc">Subtitle / Note (optional)</label>
+      <input id="pkg-desc" placeholder="Full multi-tab access">
+      <div class="btn-grid first">
+        <button class="btn primary" id="pkg-save">Add Package</button>
+        <button class="btn" id="pkg-cancel">Reset / Defaults</button>
+      </div>
+      <div id="pkg-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="section-title"><span class="section-icon"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><h2>Payment Requests</h2></div>
+        <div class="chips" id="pay-filter-chips" style="margin:0">
+          <span class="chip on" data-pf="pending">Pending</span>
+          <span class="chip" data-pf="approved">Approved</span>
+          <span class="chip" data-pf="rejected">Rejected</span>
+          <span class="chip" data-pf="all">All</span>
+        </div>
+      </div>
+      <div id="pay-req-list"></div>
     </div>
   </section>
 
@@ -406,11 +478,12 @@ nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width
 
 <nav class="bottom"><div class="inner">
   <span class="pill" id="navpill"></span>
-  <button data-p="dash" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+  <button data-p="dash" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dash</button>
   <button data-p="key"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Key</button>
   <button data-p="list"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Active</button>
+  <button data-p="plans"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Plans<span class="nav-dot hidden" id="nav-pay-dot">0</span></button>
   <button data-p="panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg>Panel</button>
-  <button data-p="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  <button data-p="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Set</button>
 </div></nav>
 </div>
 
@@ -454,6 +527,22 @@ const PANELS = [
   { id:"mino",  name:"Mino SMS" }
 ];
 
+const DEFAULT_SUB_CONFIG = {
+  enabled: true,
+  trialEnabled: true,
+  trialMs: 86400000,
+  paymentMethods: {
+    bkash: { name:"bKash", enabled:true, number:"", type:"Personal", note:"Send Money" },
+    nagad: { name:"Nagad", enabled:true, number:"", type:"Personal", note:"Send Money" },
+    rocket: { name:"Rocket", enabled:true, number:"", type:"Personal", note:"Send Money" }
+  },
+  packages: {
+    pkg_7d:  { name:"7 Days (1 Week)",  days:7,  price:"150", desc:"Full multi-tab access", active:true, order:1 },
+    pkg_15d: { name:"15 Days",          days:15, price:"250", desc:"Full multi-tab access", active:true, order:2 },
+    pkg_30d: { name:"30 Days (1 Month)",days:30, price:"450", desc:"Full multi-tab access", active:true, order:3 }
+  }
+};
+
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
   $$("#themeseg button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -482,9 +571,9 @@ function setNum(el, v){
   el._raf = requestAnimationFrame(step);
 }
 function replayCounts(){
-  ["#s-total","#s-active","#s-expired","#s-rejected"].forEach(s => { const el = $(s), v = +(el.dataset.v ?? 0); el.dataset.v = 0; setNum(el, v); });
+  ["#s-total","#s-active","#s-expired","#s-rejected","#s-pay-pending"].forEach(s => { const el = $(s), v = +(el.dataset.v ?? 0); el.dataset.v = 0; setNum(el, v); });
 }
-const navKeys = ["dash","key","list","panel","set"];
+const navKeys = ["dash","key","list","plans","panel","set"];
 function movePill(p){ $("#navpill").style.transform = `translateX(${navKeys.indexOf(p) * 100}%)`; }
 
 function toast(msg, isErr){
@@ -598,6 +687,8 @@ let devices = {}, panelKeys = {}, sharedPanel = null, sharedPanels = {}, lamixNu
 let lamixFiles = {}, lamixClaims = {}, lamixPending = [], claimsReady = false;
 let mbcNumbers = null, mbcFiles = {}, mbcClaims = {}, mbcPending = [], mbcClaimsReady = false;
 let adminMeta = {}, adminSessions = {}, adminMetaReady = false, adminSessionsReady = false;
+let subConfig = JSON.parse(JSON.stringify(DEFAULT_SUB_CONFIG));
+let payRequests = {}, payFilter = "pending", editPkgId = null;
 let currentUser = null, sessionAllowed = false, gateLockShown = false;
 let hbTimer = null, connectedUnsub = null;
 let offset = 0, filter = "active", editId = null, unsubs = [], page = "dash", lastSig = "", lastListKey = null;
@@ -838,6 +929,29 @@ onAuthStateChanged(auth, user => {
     if(sessionAllowed) renderAdminAccess();
   }, fail));
   unsubs.push(onValue(ref(db, "devices"), s => { devices = s.val() || {}; renderAll(); }, fail));
+  unsubs.push(onValue(ref(db, "subscriptionConfig"), s => {
+    const val = s.val();
+    if(val && typeof val === "object"){
+      subConfig = {
+        enabled: val.enabled !== false,
+        trialEnabled: val.trialEnabled !== false,
+        trialMs: Number(val.trialMs) > 0 ? Number(val.trialMs) : 86400000,
+        paymentMethods: {
+          bkash:  { ...DEFAULT_SUB_CONFIG.paymentMethods.bkash,  ...(val.paymentMethods?.bkash  || {}) },
+          nagad:  { ...DEFAULT_SUB_CONFIG.paymentMethods.nagad,  ...(val.paymentMethods?.nagad  || {}) },
+          rocket: { ...DEFAULT_SUB_CONFIG.paymentMethods.rocket, ...(val.paymentMethods?.rocket || {}) }
+        },
+        packages: (val.packages && typeof val.packages === "object") ? val.packages : {}
+      };
+    } else {
+      subConfig = JSON.parse(JSON.stringify(DEFAULT_SUB_CONFIG));
+    }
+    renderPlansUi();
+  }, fail));
+  unsubs.push(onValue(ref(db, "paymentRequests"), s => {
+    payRequests = s.val() || {};
+    renderPayRequests();
+  }, fail));
   unsubs.push(onValue(ref(db, "panelKeys"), s => { panelKeys = s.val() || {}; renderPanels(); }, fail));
   unsubs.push(onValue(ref(db, "sharedPanel"), s => { sharedPanel = s.val(); renderPanels(); }, fail));
   unsubs.push(onValue(ref(db, "sharedPanels"), s => { sharedPanels = s.val() || {}; renderPanels(); renderLamix(); renderMbc(); }, fail));
@@ -864,6 +978,7 @@ onAuthStateChanged(auth, user => {
     renderActivationControl(c.activationEnabled !== false);
   }, fail));
 });
+
 $("#lbtn").onclick = async () => {
   $("#lerr").textContent = "";
   const email = $("#lemail").value.trim(), pass = $("#lpass").value;
@@ -983,7 +1098,7 @@ $("#adm-device-list").onclick = async e => {
   } catch(er){ toast("Failed: " + (er.message || er), true); }
 };
 
-const titles = { dash:"Dashboard", key:"Key", list:"Active", panel:"Panel", set:"Settings" };
+const titles = { dash:"Dashboard", key:"Key", list:"Active", plans:"Plans & Pay", panel:"Panel", set:"Settings" };
 function go(p){
   const changed = p !== page;
   page = p;
@@ -995,10 +1110,24 @@ function go(p){
   if(p === "list") lastListKey = null;
   if(p === "dash" && changed) replayCounts();
   if(p === "list") renderAll();
+  if(p === "plans") { renderPlansUi(); renderPayRequests(); }
   if(p === "set") renderAdminAccess();
   window.scrollTo(0, 0);
 }
 $("nav.bottom").onclick = e => { const b = e.target.closest("button"); if(b) go(b.dataset.p); };
+$("#dash-pay-card").onclick = () => go("plans");
+
+function planSummaryText(d, n){
+  const pExp = Number(d.planExpiresAt || 0);
+  const pSt = d.planStatus || "";
+  if(pSt === "active" || pSt === "trial"){
+    if(d.planDurationMs === -1) return (d.planName || "Plan") + " · Unlimited";
+    if(pExp > n) return (d.planName || (pSt === "trial" ? "Free Trial" : "Plan")) + " · " + remainText(pExp, n) + " left";
+    return (d.planName || "Plan") + " · Expired";
+  }
+  if(d.trialUsed) return "No active plan · Trial used";
+  return "No active plan";
+}
 
 function renderAll(){
   const n = now(), c = { total:0, active:0, expired:0, rejected:0, pending:0 };
@@ -1011,23 +1140,98 @@ function renderAll(){
   const rows = Object.entries(devices).map(([id, d]) => [id, d, statusOf(d)])
     .filter(([, , s]) => filter === "all" ? s !== "pending" : s === filter)
     .sort((a, b) => (b[1].activatedAt || b[1].lastSeen || 0) - (a[1].activatedAt || a[1].lastSeen || 0));
-  key = "login|" + filter + "|" + rows.map(([id, d, s]) => id + s + (d.expiresAt || 0) + (d.durationMs || 0)).join(",");
+  key = "login|" + filter + "|" + rows.map(([id, d, s]) => id + s + (d.expiresAt || 0) + (d.durationMs || 0) + (d.planExpiresAt || 0) + (d.planStatus || "") + (d.trialUsed ? "1" : "0")).join(",");
   const animate = key !== lastListKey; lastListKey = key;
   html = rows.length ? rows.map(([id, d, s], i) => `
     <div class="item${animate ? " enter" : ""}" style="--i:${Math.min(i, 10)}"><div class="head"><span class="id">${esc(id)}</span><span class="badge b-${s}">${s[0].toUpperCase() + s.slice(1)}</span></div>
     <div class="meta">${esc(d.model || "Unknown device")}${d.durationMs ? " · " + esc(durLabel(d.durationMs)) : ""}</div>
-    ${s === "active" ? (d.durationMs === -1 ? `<div class="meta">Never expires</div>` : `<div class="meta">Time left: <b data-exp="${+d.expiresAt}">${remainText(d.expiresAt, n)}</b></div>`) : ""}
-    ${s === "expired" ? `<div class="meta">Expired ${ago(d.expiresAt, n)}</div>` : ""}
-    <div class="actions"><button class="btn sm" data-edit="${esc(id)}">${icons.edit}Edit</button><button class="btn danger sm" data-del="${esc(id)}">${icons.remove}Delete</button></div></div>`).join("")
+    ${s === "active" ? (d.durationMs === -1 ? `<div class="meta">Key: Never expires</div>` : `<div class="meta">Key left: <b data-exp="${+d.expiresAt}">${remainText(d.expiresAt, n)}</b></div>`) : ""}
+    ${s === "expired" ? `<div class="meta">Key expired ${ago(d.expiresAt, n)}</div>` : ""}
+    <div class="meta">Package: <b>${esc(planSummaryText(d, n))}</b>${d.trialUsed ? " · Trial used" : ""}</div>
+    <div class="actions"><button class="btn sm" data-plan-dev="${esc(id)}">Plan</button><button class="btn sm" data-edit="${esc(id)}">${icons.edit}Edit</button><button class="btn danger sm" data-del="${esc(id)}">${icons.remove}Delete</button></div></div>`).join("")
     : `<div class="empty item enter">No keys here</div>`;
   $("#key-list").innerHTML = html;
 }
-const sig = () => Object.entries(devices).map(([k, d]) => k + statusOf(d)).join("|");
+const sig = () => Object.entries(devices).map(([k, d]) => k + statusOf(d) + (d.planStatus || "") + (d.planExpiresAt || 0)).join("|");
 setInterval(() => {
   const n = now();
   $$("[data-exp]").forEach(el => el.textContent = remainText(+el.dataset.exp, n));
   if(sig() !== lastSig) renderAll();
 }, 1000);
+
+function openDevicePlanModal(id){
+  const d = devices[id] || {};
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="box">
+    <h2 style="margin:0 0 6px;font-size:17px">Manage Device Plan</h2>
+    <div class="hint" style="margin:0 0 10px">${esc(id)} · ${esc(planSummaryText(d, now()))}</div>
+    <div class="chips" style="margin:0 0 12px">
+      <span class="chip" data-qp="7">7 Days</span>
+      <span class="chip" data-qp="15">15 Days</span>
+      <span class="chip" data-qp="30">30 Days</span>
+    </div>
+    <label for="dp-days" style="margin-top:6px">Custom Days</label>
+    <input id="dp-days" type="number" min="1" step="1" value="7" style="margin-bottom:12px">
+    <div class="btn-grid">
+      <button class="btn primary sm" id="dp-grant">Set Package</button>
+      <button class="btn danger sm" id="dp-remove">Remove Plan</button>
+    </div>
+    <div class="btn-grid" style="margin-top:8px">
+      <button class="btn sm" id="dp-reset-trial">Reset Free Trial</button>
+      <button class="btn sm" id="dp-close">Close</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  const done = () => { m.classList.add("out"); setTimeout(() => m.remove(), reduced ? 0 : 180); };
+  m.querySelectorAll("[data-qp]").forEach(c => {
+    c.onclick = () => {
+      m.querySelectorAll("[data-qp]").forEach(x => x.classList.toggle("on", x === c));
+      m.querySelector("#dp-days").value = c.dataset.qp;
+    };
+  });
+  m.querySelector("#dp-grant").onclick = async () => {
+    const days = parseInt(m.querySelector("#dp-days").value, 10);
+    if(!(days > 0)) return toast("Enter valid days", true);
+    const t = now();
+    const ms = days * 86400000;
+    try {
+      await update(ref(db, "devices/" + id), {
+        status: "active",
+        expiresAt: Math.max(Number(d.expiresAt || 0), t + ms),
+        durationMs: d.durationMs || ms,
+        planStatus: "active",
+        planName: days + " Days",
+        planDurationMs: ms,
+        planExpiresAt: t + ms,
+        planUpdatedAt: t
+      });
+      toast(days + " day(s) plan set for " + id);
+      done();
+    } catch(er){ toast("Failed: " + (er.message || er), true); }
+  };
+  m.querySelector("#dp-remove").onclick = async () => {
+    try {
+      await update(ref(db, "devices/" + id), {
+        planStatus: "expired",
+        planExpiresAt: 0,
+        planName: null,
+        planDurationMs: 0,
+        planUpdatedAt: now()
+      });
+      toast("Plan removed (device returns to Package screen)");
+      done();
+    } catch(er){ toast("Failed: " + (er.message || er), true); }
+  };
+  m.querySelector("#dp-reset-trial").onclick = async () => {
+    try {
+      await update(ref(db, "devices/" + id), { trialUsed: false, trialStartedAt: null });
+      toast("Free trial reset for " + id);
+      done();
+    } catch(er){ toast("Failed: " + (er.message || er), true); }
+  };
+  m.querySelector("#dp-close").onclick = done;
+  m.onclick = e => { if(e.target === m) done(); };
+}
 
 function syncMode(){
   const input = $("#kid"), label = $("#klabel");
@@ -1086,7 +1290,8 @@ $("#fchips").onclick = e => {
 };
 $("#key-list").onclick = async e => {
   const b = e.target.closest("button"); if(!b) return;
-  const ed = b.dataset.edit, del = b.dataset.del;
+  const ed = b.dataset.edit, del = b.dataset.del, pl = b.dataset.planDev;
+  if(pl){ openDevicePlanModal(pl); return; }
   if(ed){
     resetForm(); editId = ed; $("#kid").value = ed; $("#kid").disabled = true;
     const ms = devices[ed]?.durationMs;
@@ -1108,6 +1313,352 @@ $("#killall").onclick = async () => {
   if(!await confirmBox("Kill all " + ids.length + " active key(s)? Every device will be locked immediately.", "Kill All")) return;
   const upd = {}; ids.forEach(id => upd[id + "/status"] = "rejected");
   try { await update(ref(db, "devices"), upd); toast(ids.length + " key(s) killed"); } catch(e){ toast(e.message, true); }
+};
+
+// ==================== Plans, Trial & Payment Methods ====================
+function renderPlansUi(){
+  const sysOn = subConfig.enabled !== false;
+  const sb = $("#sub-sys-badge"), st = $("#sub-sys-toggle");
+  sb.textContent = sysOn ? "ON" : "OFF";
+  sb.className = "badge " + (sysOn ? "b-active" : "b-rejected");
+  st.textContent = sysOn ? "Turn off" : "Turn on";
+  st.className = "btn sm " + (sysOn ? "danger" : "primary");
+
+  const trOn = subConfig.trialEnabled !== false;
+  const tb = $("#sub-trial-badge"), tt = $("#sub-trial-toggle");
+  tb.textContent = trOn ? "ON" : "OFF";
+  tb.className = "badge " + (trOn ? "b-active" : "b-rejected");
+  tt.textContent = trOn ? "Turn off" : "Turn on";
+  tt.className = "btn sm " + (trOn ? "danger" : "primary");
+
+  const tMs = Number(subConfig.trialMs) || 86400000;
+  if(document.activeElement !== $("#sub-trial-val") && document.activeElement !== $("#sub-trial-unit")){
+    if(tMs % 86400000 === 0){
+      $("#sub-trial-unit").value = "86400000";
+      $("#sub-trial-val").value = tMs / 86400000;
+    } else {
+      $("#sub-trial-unit").value = "3600000";
+      $("#sub-trial-val").value = Math.max(1, Math.round(tMs / 3600000));
+    }
+  }
+
+  const methods = subConfig.paymentMethods || DEFAULT_SUB_CONFIG.paymentMethods;
+  const methodKeys = ["bkash", "nagad", "rocket"];
+  const pmContainer = $("#pay-methods-list");
+  if(!pmContainer.dataset.built){
+    pmContainer.dataset.built = "1";
+    pmContainer.innerHTML = methodKeys.map(k => {
+      const label = k === "bkash" ? "bKash" : k === "nagad" ? "Nagad" : "Rocket";
+      return `<div class="item" data-pmid="${k}">
+        <div class="head">
+          <span class="id">${label}</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge b-active" data-pm-badge>ON</span>
+            <button type="button" class="btn sm danger" data-pm-toggle="${k}">Turn off</button>
+          </div>
+        </div>
+        <label style="margin-top:4px">${label} Number</label>
+        <input class="keyin" data-pm-num="${k}" placeholder="017XXXXXXXX" inputmode="tel">
+        <div class="row">
+          <div>
+            <label style="margin-top:8px">Type</label>
+            <select data-pm-type="${k}">
+              <option value="Personal">Personal</option>
+              <option value="Agent">Agent</option>
+              <option value="Merchant">Merchant</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:8px">Instruction</label>
+            <input data-pm-note="${k}" placeholder="Send Money">
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    pmContainer.querySelectorAll("input,select").forEach(el => {
+      el.addEventListener("input", () => { el.dataset.dirty = "1"; });
+      el.addEventListener("change", () => { el.dataset.dirty = "1"; });
+    });
+  }
+  methodKeys.forEach(k => {
+    const m = methods[k] || DEFAULT_SUB_CONFIG.paymentMethods[k];
+    const card = pmContainer.querySelector(`[data-pmid="${k}"]`);
+    if(!card) return;
+    const on = m.enabled !== false;
+    const badge = card.querySelector("[data-pm-badge]");
+    const tbtn = card.querySelector(`[data-pm-toggle="${k}"]`);
+    badge.textContent = on ? "ON" : "OFF";
+    badge.className = "badge " + (on ? "b-active" : "b-off");
+    tbtn.textContent = on ? "Turn off" : "Turn on";
+    tbtn.className = "btn sm " + (on ? "danger" : "primary");
+    const numEl = card.querySelector(`[data-pm-num="${k}"]`);
+    const typeEl = card.querySelector(`[data-pm-type="${k}"]`);
+    const noteEl = card.querySelector(`[data-pm-note="${k}"]`);
+    if(document.activeElement !== numEl && numEl.dataset.dirty !== "1") numEl.value = m.number || "";
+    if(document.activeElement !== typeEl && typeEl.dataset.dirty !== "1") typeEl.value = m.type || "Personal";
+    if(document.activeElement !== noteEl && noteEl.dataset.dirty !== "1") noteEl.value = m.note || "Send Money";
+  });
+
+  const pkgs = Object.entries(subConfig.packages || {})
+    .map(([id, p]) => ({ id, ...(p || {}) }))
+    .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || (Number(a.days) || 0) - (Number(b.days) || 0));
+  const pkgList = $("#pkg-list");
+  if(!pkgs.length){
+    pkgList.innerHTML = `<div class="empty">No packages saved yet. Tap "Reset / Defaults" to load 7, 15, and 30 day packages.</div>`;
+  } else {
+    pkgList.innerHTML = pkgs.map((p, i) => {
+      const on = p.active !== false;
+      return `<div class="item enter" style="--i:${Math.min(i, 10)}">
+        <div class="head">
+          <span class="id" style="font-size:14px">${esc(p.name || (p.days + " Days"))}</span>
+          <span class="badge ${on ? "b-active" : "b-off"}">${on ? "Active" : "Hidden"}</span>
+        </div>
+        <div class="meta">Duration: <b>${esc(p.days)} day(s)</b> · Price: <b>${esc(p.price || "0")} BDT</b>${p.desc ? " · " + esc(p.desc) : ""}</div>
+        <div class="actions">
+          <button class="btn sm ${on ? "danger" : "primary"}" data-pkg-tog="${esc(p.id)}">${on ? "Hide" : "Show"}</button>
+          <button class="btn sm" data-pkg-ed="${esc(p.id)}">${icons.edit}Edit</button>
+          <button class="btn danger sm" data-pkg-del="${esc(p.id)}">${icons.remove}Delete</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+}
+
+$("#sub-sys-toggle").onclick = async () => {
+  const next = !(subConfig.enabled !== false);
+  try {
+    await update(ref(db, "subscriptionConfig"), { enabled: next, updatedAt: now() });
+    toast(next ? "Package screen turned ON" : "Package screen turned OFF");
+  } catch(e){ toast("Failed: " + (e.message || e), true); }
+};
+
+$("#sub-trial-toggle").onclick = async () => {
+  const next = !(subConfig.trialEnabled !== false);
+  try {
+    await update(ref(db, "subscriptionConfig"), { trialEnabled: next, updatedAt: now() });
+    toast(next ? "Free trial turned ON" : "Free trial turned OFF");
+  } catch(e){ toast("Failed: " + (e.message || e), true); }
+};
+
+$("#sub-trial-save").onclick = async () => {
+  const v = parseFloat($("#sub-trial-val").value);
+  if(!(v > 0)) return toast("Enter a valid trial duration", true);
+  const ms = Math.round(v * Number($("#sub-trial-unit").value));
+  try {
+    await update(ref(db, "subscriptionConfig"), { trialMs: ms, updatedAt: now() });
+    toast("Trial duration saved (" + durLabel(ms) + ")");
+  } catch(e){ toast("Failed: " + (e.message || e), true); }
+};
+
+$("#pay-methods-list").onclick = async e => {
+  const btn = e.target.closest("[data-pm-toggle]");
+  if(!btn) return;
+  const k = btn.dataset.pmToggle;
+  const cur = subConfig.paymentMethods?.[k]?.enabled !== false;
+  const next = !cur;
+  try {
+    await update(ref(db, "subscriptionConfig/paymentMethods/" + k), { enabled: next });
+    toast((k.toUpperCase()) + " turned " + (next ? "ON" : "OFF"));
+  } catch(er){ toast("Failed: " + (er.message || er), true); }
+};
+
+$("#pay-methods-save").onclick = async () => {
+  const pmContainer = $("#pay-methods-list");
+  const upd = {};
+  ["bkash", "nagad", "rocket"].forEach(k => {
+    const label = k === "bkash" ? "bKash" : k === "nagad" ? "Nagad" : "Rocket";
+    const cur = subConfig.paymentMethods?.[k] || DEFAULT_SUB_CONFIG.paymentMethods[k];
+    const numEl = pmContainer.querySelector(`[data-pm-num="${k}"]`);
+    const typeEl = pmContainer.querySelector(`[data-pm-type="${k}"]`);
+    const noteEl = pmContainer.querySelector(`[data-pm-note="${k}"]`);
+    numEl.dataset.dirty = "";
+    typeEl.dataset.dirty = "";
+    noteEl.dataset.dirty = "";
+    upd[k] = {
+      name: label,
+      enabled: cur.enabled !== false,
+      number: numEl.value.trim(),
+      type: typeEl.value.trim() || "Personal",
+      note: noteEl.value.trim() || "Send Money"
+    };
+  });
+  try {
+    await update(ref(db, "subscriptionConfig/paymentMethods"), upd);
+    toast("Payment methods saved");
+  } catch(er){ toast("Save failed: " + (er.message || er), true); }
+};
+
+function resetPkgForm(){
+  editPkgId = null;
+  $("#pkg-form-title").textContent = "Premium Packages";
+  $("#pkg-save").textContent = "Add Package";
+  $("#pkg-name").value = "";
+  $("#pkg-days").value = "";
+  $("#pkg-price").value = "";
+  $("#pkg-desc").value = "";
+}
+
+$("#pkg-save").onclick = async () => {
+  const name = $("#pkg-name").value.trim();
+  const days = parseInt($("#pkg-days").value, 10);
+  const price = $("#pkg-price").value.trim();
+  const desc = $("#pkg-desc").value.trim();
+  if(!name) return toast("Enter package title", true);
+  if(!(days > 0)) return toast("Enter valid days", true);
+  if(!price) return toast("Enter package price", true);
+  const id = editPkgId || ("pkg_" + days + "d_" + Date.now().toString(36));
+  const cur = subConfig.packages?.[id] || {};
+  try {
+    await update(ref(db, "subscriptionConfig/packages/" + id), {
+      name,
+      days,
+      price,
+      desc: desc || "Full multi-tab access",
+      active: cur.active !== false,
+      order: cur.order || days
+    });
+    toast(editPkgId ? "Package updated" : "Package added");
+    resetPkgForm();
+  } catch(er){ toast("Failed: " + (er.message || er), true); }
+};
+
+$("#pkg-cancel").onclick = async () => {
+  if(editPkgId){
+    resetPkgForm();
+    return;
+  }
+  if(!await confirmBox("Load default packages (7 Days, 15 Days, 30 Days) to Firebase?", "Load Defaults")) return;
+  try {
+    await update(ref(db, "subscriptionConfig"), {
+      enabled: subConfig.enabled !== false,
+      trialEnabled: subConfig.trialEnabled !== false,
+      trialMs: subConfig.trialMs || 86400000,
+      packages: DEFAULT_SUB_CONFIG.packages
+    });
+    toast("Default 7 / 15 / 30 day packages saved");
+  } catch(er){ toast("Failed: " + (er.message || er), true); }
+};
+
+$("#pkg-list").onclick = async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const tog = b.dataset.pkgTog, ed = b.dataset.pkgEd, del = b.dataset.pkgDel;
+  if(tog){
+    const cur = subConfig.packages?.[tog]?.active !== false;
+    try {
+      await update(ref(db, "subscriptionConfig/packages/" + tog), { active: !cur });
+      toast(!cur ? "Package shown" : "Package hidden");
+    } catch(er){ toast(er.message, true); }
+  } else if(ed){
+    const p = subConfig.packages?.[ed]; if(!p) return;
+    editPkgId = ed;
+    $("#pkg-form-title").textContent = "Edit Package";
+    $("#pkg-save").textContent = "Save Package";
+    $("#pkg-name").value = p.name || "";
+    $("#pkg-days").value = p.days || "";
+    $("#pkg-price").value = p.price || "";
+    $("#pkg-desc").value = p.desc || "";
+    $("#pkg-name").focus();
+  } else if(del){
+    if(!await confirmBox("Delete this package?", "Delete")) return;
+    try {
+      await remove(ref(db, "subscriptionConfig/packages/" + del));
+      if(editPkgId === del) resetPkgForm();
+      toast("Package deleted");
+    } catch(er){ toast(er.message, true); }
+  }
+};
+
+$("#pay-filter-chips").onclick = e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  payFilter = c.dataset.pf;
+  $$("#pay-filter-chips .chip").forEach(x => x.classList.toggle("on", x === c));
+  renderPayRequests();
+};
+
+function renderPayRequests(){
+  const n = now();
+  const entries = Object.entries(payRequests || {})
+    .map(([id, r]) => ({ id, ...(r || {}) }))
+    .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+  const pendingCount = entries.filter(r => (r.status || "pending") === "pending").length;
+  setNum($("#s-pay-pending"), pendingCount);
+  const dot = $("#nav-pay-dot");
+  if(dot){
+    dot.textContent = pendingCount;
+    dot.classList.toggle("hidden", pendingCount <= 0);
+  }
+
+  const list = entries.filter(r => payFilter === "all" ? true : (r.status || "pending") === payFilter);
+  const box = $("#pay-req-list");
+  if(!list.length){
+    box.innerHTML = `<div class="empty">No ${payFilter === "all" ? "" : payFilter + " "}payment requests</div>`;
+    return;
+  }
+  box.innerHTML = list.map((r, i) => {
+    const st = r.status || "pending";
+    const badgeCls = st === "approved" ? "b-active" : (st === "rejected" ? "b-rejected" : "b-pending");
+    const actions = st === "pending"
+      ? `<div class="actions">
+          <button class="btn ok sm" data-pay-ok="${esc(r.id)}">${icons.check}Approve (${esc(r.days)}d)</button>
+          <button class="btn danger sm" data-pay-no="${esc(r.id)}">Reject</button>
+          <button class="btn danger sm" data-pay-del="${esc(r.id)}">${icons.remove}Delete</button>
+        </div>`
+      : `<div class="actions">
+          <button class="btn danger sm" data-pay-del="${esc(r.id)}">${icons.remove}Delete</button>
+        </div>`;
+    return `<div class="item enter" style="--i:${Math.min(i, 10)}">
+      <div class="head">
+        <span class="id" style="font-size:13px">${esc(r.deviceId || "Unknown")}</span>
+        <span class="badge ${badgeCls}">${esc(st[0].toUpperCase() + st.slice(1))}</span>
+      </div>
+      <div class="meta"><b>${esc(r.packageName || (r.days + " Days"))}</b> · ${esc(r.price || "0")} BDT</div>
+      <div class="meta">Method: <b>${esc(r.methodName || r.methodId || "")}</b> (${esc(r.receiverNumber || "")})</div>
+      <div class="meta">Sender: <b>${esc(r.senderNumber || "—")}</b> · TrxID: <b>${esc(r.trxId || "—")}</b></div>
+      <div class="meta">${esc(r.model || "")} · ${ago(r.createdAt, n)}</div>
+      ${actions}
+    </div>`;
+  }).join("");
+}
+
+$("#pay-req-list").onclick = async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const okId = b.dataset.payOk, noId = b.dataset.payNo, delId = b.dataset.payDel;
+  const reqId = okId || noId || delId;
+  const r = payRequests[reqId];
+  if(!r && !delId) return;
+
+  try {
+    if(okId){
+      const days = Math.max(1, parseInt(r.days, 10) || 7);
+      const t = now();
+      const ms = days * 86400000;
+      const dev = devices[r.deviceId] || {};
+      const basePlan = (dev.planStatus === "active" && Number(dev.planExpiresAt || 0) > t) ? Number(dev.planExpiresAt) : t;
+      const newPlanExp = basePlan + ms;
+      const newKeyExp = Math.max(Number(dev.expiresAt || 0), newPlanExp);
+      const upd = {};
+      upd["paymentRequests/" + okId + "/status"] = "approved";
+      upd["paymentRequests/" + okId + "/approvedAt"] = t;
+      upd["devices/" + r.deviceId + "/status"] = "active";
+      upd["devices/" + r.deviceId + "/expiresAt"] = newKeyExp;
+      upd["devices/" + r.deviceId + "/durationMs"] = dev.durationMs || ms;
+      upd["devices/" + r.deviceId + "/planStatus"] = "active";
+      upd["devices/" + r.deviceId + "/planName"] = r.packageName || (days + " Days");
+      upd["devices/" + r.deviceId + "/planDurationMs"] = ms;
+      upd["devices/" + r.deviceId + "/planExpiresAt"] = newPlanExp;
+      upd["devices/" + r.deviceId + "/planUpdatedAt"] = t;
+      await update(ref(db), upd);
+      toast("Approved! " + days + " day(s) activated for " + r.deviceId);
+    } else if(noId){
+      if(!await confirmBox("Reject this payment request?", "Reject")) return;
+      await update(ref(db, "paymentRequests/" + noId), { status: "rejected", rejectedAt: now() });
+      toast("Payment request rejected");
+    } else if(delId){
+      await remove(ref(db, "paymentRequests/" + delId));
+      toast("Request removed");
+    }
+  } catch(er){ toast("Failed: " + (er.message || er), true); }
 };
 
 function lamixState(){
@@ -2017,7 +2568,7 @@ $("#activation-toggle").onclick = async () => {
   }
 };
 
-syncMode(); renderPanels(); renderLamix(); renderMbc();
+syncMode(); renderPanels(); renderLamix(); renderMbc(); renderPlansUi(); renderPayRequests();
 </script>
 </body>
 </html>
