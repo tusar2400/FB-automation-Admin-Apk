@@ -204,6 +204,12 @@ nav.bottom svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width
       <div class="section-title" style="margin-bottom:12px"><span class="section-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M16 7l3 3M14 9l2 2"/></svg></span><h2 id="key-title">Activate device</h2></div>
       <label for="kid" id="klabel">Device ID</label>
       <input id="kid" class="mono" placeholder="A7F3-92KD-48QX-71ZM" maxlength="19" autocomplete="off" autocapitalize="characters">
+      <label for="krole">Account Role (Package Access)</label>
+      <select id="krole">
+        <option value="user" selected>Normal User (Package Required)</option>
+        <option value="admin">Admin (Always Free — No Package)</option>
+        <option value="owner">Owner (Always Free — No Package)</option>
+      </select>
       <div id="dur-fields">
         <label for="kdur">Access duration</label>
         <div class="row">
@@ -235,6 +241,7 @@ nav.bottom svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width
           <span class="chip" data-f="expired">Expired</span>
           <span class="chip" data-f="rejected">Rejected</span>
           <span class="chip" data-f="all">All keys</span>
+          <span class="chip" data-f="privileged">Owner/Admin</span>
         </div>
         <button class="btn danger sm" id="killall"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5m4-5v5"/></svg>Kill All</button>
       </div>
@@ -262,7 +269,7 @@ nav.bottom svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width
           <option value="86400000" selected>Days</option>
         </select>
       </div>
-      <button class="btn primary block" style="margin-top:14px" id="sub-trial-save">${""}Save Trial Settings</button>
+      <button class="btn primary block" style="margin-top:14px" id="sub-trial-save">Save Trial Settings</button>
     </div>
 
     <div class="card">
@@ -1117,7 +1124,13 @@ function go(p){
 $("nav.bottom").onclick = e => { const b = e.target.closest("button"); if(b) go(b.dataset.p); };
 $("#dash-pay-card").onclick = () => go("plans");
 
+const isPrivileged = d => !!(d && (d.bypassPackage === true || d.role === "owner" || d.role === "admin"));
+const roleOf = d => d?.role === "owner" ? "owner" : (isPrivileged(d) ? "admin" : "user");
+
 function planSummaryText(d, n){
+  if(isPrivileged(d)){
+    return (roleOf(d) === "owner" ? "Owner" : "Admin") + " · Always Free (No package needed)";
+  }
   const pExp = Number(d.planExpiresAt || 0);
   const pSt = d.planStatus || "";
   if(pSt === "active" || pSt === "trial"){
@@ -1138,21 +1151,25 @@ function renderAll(){
 
   let html, key;
   const rows = Object.entries(devices).map(([id, d]) => [id, d, statusOf(d)])
-    .filter(([, , s]) => filter === "all" ? s !== "pending" : s === filter)
+    .filter(([, d, s]) => filter === "privileged" ? isPrivileged(d) : (filter === "all" ? s !== "pending" : s === filter))
     .sort((a, b) => (b[1].activatedAt || b[1].lastSeen || 0) - (a[1].activatedAt || a[1].lastSeen || 0));
-  key = "login|" + filter + "|" + rows.map(([id, d, s]) => id + s + (d.expiresAt || 0) + (d.durationMs || 0) + (d.planExpiresAt || 0) + (d.planStatus || "") + (d.trialUsed ? "1" : "0")).join(",");
+  key = "login|" + filter + "|" + rows.map(([id, d, s]) => id + s + (d.expiresAt || 0) + (d.durationMs || 0) + (d.planExpiresAt || 0) + (d.planStatus || "") + (d.trialUsed ? "1" : "0") + roleOf(d)).join(",");
   const animate = key !== lastListKey; lastListKey = key;
-  html = rows.length ? rows.map(([id, d, s], i) => `
-    <div class="item${animate ? " enter" : ""}" style="--i:${Math.min(i, 10)}"><div class="head"><span class="id">${esc(id)}</span><span class="badge b-${s}">${s[0].toUpperCase() + s.slice(1)}</span></div>
+  html = rows.length ? rows.map(([id, d, s], i) => {
+    const r = roleOf(d);
+    const roleBadge = r === "owner" ? `<span class="badge b-owner">Owner</span>` : (r === "admin" ? `<span class="badge b-pending">Admin</span>` : "");
+    return `
+    <div class="item${animate ? " enter" : ""}" style="--i:${Math.min(i, 10)}"><div class="head"><span class="id">${esc(id)}</span><div style="display:flex;gap:6px;align-items:center">${roleBadge}<span class="badge b-${s}">${s[0].toUpperCase() + s.slice(1)}</span></div></div>
     <div class="meta">${esc(d.model || "Unknown device")}${d.durationMs ? " · " + esc(durLabel(d.durationMs)) : ""}</div>
     ${s === "active" ? (d.durationMs === -1 ? `<div class="meta">Key: Never expires</div>` : `<div class="meta">Key left: <b data-exp="${+d.expiresAt}">${remainText(d.expiresAt, n)}</b></div>`) : ""}
     ${s === "expired" ? `<div class="meta">Key expired ${ago(d.expiresAt, n)}</div>` : ""}
-    <div class="meta">Package: <b>${esc(planSummaryText(d, n))}</b>${d.trialUsed ? " · Trial used" : ""}</div>
-    <div class="actions"><button class="btn sm" data-plan-dev="${esc(id)}">Plan</button><button class="btn sm" data-edit="${esc(id)}">${icons.edit}Edit</button><button class="btn danger sm" data-del="${esc(id)}">${icons.remove}Delete</button></div></div>`).join("")
+    <div class="meta">Package: <b${isPrivileged(d) ? ' style="color:var(--ok)"' : ''}>${esc(planSummaryText(d, n))}</b>${!isPrivileged(d) && d.trialUsed ? " · Trial used" : ""}</div>
+    <div class="actions"><button class="btn sm" data-plan-dev="${esc(id)}">Plan / Role</button><button class="btn sm" data-edit="${esc(id)}">${icons.edit}Edit</button><button class="btn danger sm" data-del="${esc(id)}">${icons.remove}Delete</button></div></div>`;
+  }).join("")
     : `<div class="empty item enter">No keys here</div>`;
   $("#key-list").innerHTML = html;
 }
-const sig = () => Object.entries(devices).map(([k, d]) => k + statusOf(d) + (d.planStatus || "") + (d.planExpiresAt || 0)).join("|");
+const sig = () => Object.entries(devices).map(([k, d]) => k + statusOf(d) + (d.planStatus || "") + (d.planExpiresAt || 0) + roleOf(d)).join("|");
 setInterval(() => {
   const n = now();
   $$("[data-exp]").forEach(el => el.textContent = remainText(+el.dataset.exp, n));
@@ -1161,10 +1178,16 @@ setInterval(() => {
 
 function openDevicePlanModal(id){
   const d = devices[id] || {};
+  const curPriv = isPrivileged(d);
   const m = document.createElement("div"); m.className = "modal";
   m.innerHTML = `<div class="box">
-    <h2 style="margin:0 0 6px;font-size:17px">Manage Device Plan</h2>
+    <h2 style="margin:0 0 6px;font-size:17px">Manage Device Plan &amp; Role</h2>
     <div class="hint" style="margin:0 0 10px">${esc(id)} · ${esc(planSummaryText(d, now()))}</div>
+    <div class="btn-grid" style="margin-top:0;margin-bottom:12px">
+      <button class="btn primary sm" id="dp-set-owner">Set Owner (Free)</button>
+      <button class="btn ok sm" id="dp-set-admin">Set Admin (Free)</button>
+    </div>
+    ${curPriv ? `<button class="btn danger sm block" id="dp-set-user" style="margin-bottom:12px">Remove Free Role (Normal User)</button>` : ""}
     <div class="chips" style="margin:0 0 12px">
       <span class="chip" data-qp="7">7 Days</span>
       <span class="chip" data-qp="15">15 Days</span>
@@ -1183,6 +1206,44 @@ function openDevicePlanModal(id){
   </div>`;
   document.body.appendChild(m);
   const done = () => { m.classList.add("out"); setTimeout(() => m.remove(), reduced ? 0 : 180); };
+  const setPrivRole = async (rName) => {
+    const t = now();
+    try {
+      await update(ref(db, "devices/" + id), {
+        status: "active",
+        expiresAt: FOREVER,
+        durationMs: -1,
+        activatedAt: d.activatedAt || t,
+        role: rName,
+        bypassPackage: true,
+        planStatus: "active",
+        planName: (rName === "owner" ? "Owner" : "Admin") + " (Free)",
+        planDurationMs: -1,
+        planExpiresAt: FOREVER,
+        planUpdatedAt: t
+      });
+      toast((rName === "owner" ? "Owner" : "Admin") + " free access enabled for " + id);
+      done();
+    } catch(er){ toast("Failed: " + (er.message || er), true); }
+  };
+  m.querySelector("#dp-set-owner").onclick = () => setPrivRole("owner");
+  m.querySelector("#dp-set-admin").onclick = () => setPrivRole("admin");
+  const btnUser = m.querySelector("#dp-set-user");
+  if(btnUser) btnUser.onclick = async () => {
+    try {
+      await update(ref(db, "devices/" + id), {
+        role: null,
+        bypassPackage: false,
+        planStatus: "expired",
+        planExpiresAt: 0,
+        planName: null,
+        planDurationMs: 0,
+        planUpdatedAt: now()
+      });
+      toast("Changed to Normal User (package required)");
+      done();
+    } catch(er){ toast("Failed: " + (er.message || er), true); }
+  };
   m.querySelectorAll("[data-qp]").forEach(c => {
     c.onclick = () => {
       m.querySelectorAll("[data-qp]").forEach(x => x.classList.toggle("on", x === c));
@@ -1199,6 +1260,8 @@ function openDevicePlanModal(id){
         status: "active",
         expiresAt: Math.max(Number(d.expiresAt || 0), t + ms),
         durationMs: d.durationMs || ms,
+        role: null,
+        bypassPackage: false,
         planStatus: "active",
         planName: days + " Days",
         planDurationMs: ms,
@@ -1212,6 +1275,8 @@ function openDevicePlanModal(id){
   m.querySelector("#dp-remove").onclick = async () => {
     try {
       await update(ref(db, "devices/" + id), {
+        role: null,
+        bypassPackage: false,
         planStatus: "expired",
         planExpiresAt: 0,
         planName: null,
@@ -1244,14 +1309,21 @@ function syncMode(){
   if(editId){ $("#key-title").textContent = "Edit key"; $("#khint").textContent = "Editing a login key restarts its access period when you save."; return; }
   $("#key-title").textContent = "Activate device";
   $("#ksave").innerHTML = activateLabel;
-  $("#khint").textContent = "Pressing Activate now writes the device as Active directly—no approval or reject step. The access period starts as soon as you confirm.";
+  $("#khint").textContent = "Pressing Activate now writes the device as Active directly—no approval or reject step. Select Admin or Owner role to give free unlimited access without needing any package.";
 }
 function resetForm(){
   editId = null; $("#kid").value = ""; $("#kid").disabled = false;
+  $("#krole").value = "user";
   $("#kdur").value = 1; $("#kunit").value = "86400000"; syncUnit(); syncMode();
 }
 function syncUnit(){ const inf = $("#kunit").value === "inf"; $("#kdur").disabled = inf; $("#kdur").style.opacity = inf ? .4 : 1; }
 $("#kunit").onchange = syncUnit;
+$("#krole").onchange = () => {
+  if($("#krole").value === "admin" || $("#krole").value === "owner"){
+    $("#kunit").value = "inf";
+    syncUnit();
+  }
+};
 $("#qchips").onclick = e => {
   const c = e.target.closest(".chip"); if(!c) return;
   $$("#qchips .chip").forEach(x => x.classList.toggle("on", x === c));
@@ -1274,10 +1346,32 @@ $("#ksave").onclick = async () => {
     if(!(num > 0)) return toast("Enter a valid duration", true);
     ms = Math.round(num * Number($("#kunit").value)); exp = t + ms;
   }
+  const role = $("#krole").value || "user";
+  const bypass = role === "admin" || role === "owner";
+  const payload = {
+    status:"active",
+    expiresAt:exp,
+    durationMs:ms,
+    activatedAt:t,
+    role: bypass ? role : null,
+    bypassPackage: bypass
+  };
+  if(bypass){
+    payload.planStatus = "active";
+    payload.planName = (role === "owner" ? "Owner" : "Admin") + " (Free)";
+    payload.planDurationMs = -1;
+    payload.planExpiresAt = FOREVER;
+    payload.planUpdatedAt = t;
+  } else if(editId && isPrivileged(devices[editId])){
+    payload.planStatus = "expired";
+    payload.planExpiresAt = 0;
+    payload.planDurationMs = 0;
+    payload.planName = null;
+  }
   btn.disabled = true; btn.classList.add("loading");
   try {
-    await update(ref(db, "devices/" + id), { status:"active", expiresAt:exp, durationMs:ms, activatedAt:t });
-    toast(editId ? "Key updated" : "Device activated");
+    await update(ref(db, "devices/" + id), payload);
+    toast(editId ? "Key updated" : (bypass ? (role === "owner" ? "Owner" : "Admin") + " device activated (Free)" : "Device activated"));
     btn.classList.remove("loading"); btn.classList.add("done"); setTimeout(() => btn.classList.remove("done"), 500);
     const wasEdit = !!editId; resetForm(); $$("#qchips .chip").forEach(x => x.classList.remove("on")); if(wasEdit) go("list");
   } catch(e){ toast("Save failed: " + (e.message || e), true); }
@@ -1294,6 +1388,7 @@ $("#key-list").onclick = async e => {
   if(pl){ openDevicePlanModal(pl); return; }
   if(ed){
     resetForm(); editId = ed; $("#kid").value = ed; $("#kid").disabled = true;
+    $("#krole").value = roleOf(devices[ed]);
     const ms = devices[ed]?.durationMs;
     if(ms === -1){ $("#kunit").value = "inf"; syncUnit(); }
     else if(ms){ const u = ms % 86400000 === 0 ? 86400000 : ms % 3600000 === 0 ? 3600000 : 60000; $("#kdur").value = ms / u; $("#kunit").value = String(u); syncUnit(); }
